@@ -600,16 +600,22 @@ def parse_args():
     )
     parser.add_argument("--checkpoint", type=str, default=None)
     parser.add_argument("--max-step", type=int, default=None)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--stochastic",
-        action="store_true",
-        help="Legacy flag (sampling mode). Sampling is default unless --deterministic is set.",
+        dest="eval_mode",
+        action="store_const",
+        const="stochastic",
+        help="Sample actions from policy distributions (default).",
     )
-    parser.add_argument(
+    mode.add_argument(
         "--deterministic",
-        action="store_true",
-        help="Use argmax policy for discrete action and mean for continuous action.",
+        dest="eval_mode",
+        action="store_const",
+        const="deterministic",
+        help="Use argmax policy for discrete action and mean continuous action.",
     )
+    parser.set_defaults(eval_mode="stochastic")
     return parser.parse_args()
 
 
@@ -626,7 +632,7 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
     summary_rows = []
-    deterministic_eval = bool(args.deterministic)
+    deterministic_eval = bool(args.eval_mode == "deterministic")
     mode_str = "deterministic" if deterministic_eval else "stochastic"
     print(f"eval_mode: {mode_str}")
 

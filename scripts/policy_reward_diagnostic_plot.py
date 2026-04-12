@@ -211,7 +211,22 @@ def parse_args():
     p.add_argument("--seed", type=int, default=20260411)
     p.add_argument("--try-seeds", type=int, nargs="*", default=[20260411, 20260412, 20260413, 20260414, 20260415])
     p.add_argument("--max-frames", type=int, default=320)
-    p.add_argument("--stochastic", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--stochastic",
+        dest="eval_mode",
+        action="store_const",
+        const="stochastic",
+        help="Sample actions from policy distributions (default).",
+    )
+    mode.add_argument(
+        "--deterministic",
+        dest="eval_mode",
+        action="store_const",
+        const="deterministic",
+        help="Use argmax discrete action and mean continuous action.",
+    )
+    p.set_defaults(eval_mode="stochastic")
     p.add_argument("--output-dir", type=str, default=os.path.join(ROOT, "diagnostics", "reward_diagnostic"))
     return p.parse_args()
 
@@ -227,13 +242,14 @@ def main():
         ckpt_step = -1
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     net = _load_policy(config, ckpt, device)
+    stochastic_eval = bool(args.eval_mode == "stochastic")
 
     os.makedirs(args.output_dir, exist_ok=True)
     seeds = [int(args.seed)] + [int(s) for s in args.try_seeds if int(s) != int(args.seed)]
     best = None
     best_score = -1
     for sd in seeds:
-        pack = _rollout_once(config, net, device, sd, args.max_frames, args.stochastic)
+        pack = _rollout_once(config, net, device, sd, args.max_frames, stochastic_eval)
         score = int(np.sum(pack["triggered"]))
         if score > best_score:
             best_score = score
@@ -278,6 +294,7 @@ def main():
     print(f"checkpoint: {ckpt}")
     print(f"seed_used: {seed_used}")
     print(f"device: {device}")
+    print(f"eval_mode: {args.eval_mode}")
     print(f"control_step_m: {pack['env'].control_step_m:.3f}")
     print(f"trigger_count: {int(np.sum(pack['triggered']))}")
     print(f"png: {out_png}")

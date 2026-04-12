@@ -376,7 +376,22 @@ def parse_args():
     parser.add_argument("--checkpoint", type=str, default=None)
     parser.add_argument("--seed", type=int, default=20260411)
     parser.add_argument("--max-frames", type=int, default=320)
-    parser.add_argument("--stochastic", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--stochastic",
+        dest="eval_mode",
+        action="store_const",
+        const="stochastic",
+        help="Sample actions from policy distributions (default).",
+    )
+    mode.add_argument(
+        "--deterministic",
+        dest="eval_mode",
+        action="store_const",
+        const="deterministic",
+        help="Use argmax discrete action and mean continuous action.",
+    )
+    parser.set_defaults(eval_mode="stochastic")
     parser.add_argument("--try-seeds", type=int, nargs="*", default=[20260411, 20260412, 20260413, 20260414, 20260415])
     parser.add_argument(
         "--output-dir",
@@ -397,6 +412,7 @@ def main():
         ckpt_step = -1
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     net = _load_policy(config, ckpt, device)
+    stochastic_eval = bool(args.eval_mode == "stochastic")
 
     os.makedirs(args.output_dir, exist_ok=True)
     chosen = None
@@ -410,7 +426,7 @@ def main():
             device,
             seed=int(sd),
             max_frames=int(args.max_frames),
-            stochastic=bool(args.stochastic),
+            stochastic=stochastic_eval,
         )
         trig_cnt = sum(int(e.get("triggered", 0)) for e in events)
         valid_cnt = sum(int(e.get("triggered", 0) == 1 and e.get("invalid_trigger", 1) == 0) for e in events)
@@ -510,6 +526,7 @@ def main():
     inv_cnt = sum(int(e.get("triggered", 0) == 1 and e.get("invalid_trigger", 0) == 1) for e in events)
     print(f"checkpoint: {ckpt}")
     print(f"device: {device}")
+    print(f"eval_mode: {args.eval_mode}")
     print(f"seed_used: {seed}")
     print(
         f"events: total={len(events)}, triggered={trig_cnt}, valid={valid_cnt}, invalid={inv_cnt}, "
