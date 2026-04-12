@@ -1,0 +1,26 @@
+# Large/generated training artifacts
+checkpoints/
+diagnostics/
+runs/
+logs/
+monitor/
+
+# Local data banks (rebuildable)
+data/map_bank_20k/
+data/map_bank_smoke/
+
+# Python cache/build
+__pycache__/
+*.py[cod]
+*.so
+
+# IDE/system
+.idea/
+.codex
+*.swp
+*.swo
+
+# Misc generated outputs
+*.npz
+*.npy
+*.pth
