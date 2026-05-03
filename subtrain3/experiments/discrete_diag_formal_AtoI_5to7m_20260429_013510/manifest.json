@@ -1,0 +1,634 @@
+{
+  "source_runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy",
+  "base_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+  "resume_step": 5000000,
+  "total_steps": 7000000,
+  "precheck_updates": 1,
+  "run_order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I"
+  ],
+  "lines": {
+    "A": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_A",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_A/runtime_copy",
+      "status": "finished",
+      "resume_step": 6000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_abc_from5m_official_20260429_0012/line_A/runtime_copy/checkpoints/model_step_6000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.206704,
+          "max": 0.206704,
+          "mean": 0.206704
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.297923,
+          "max": -3.297923,
+          "mean": -3.297923
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.086257,
+          "max": 0.086257,
+          "mean": 0.086257
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.226494,
+          "max": -0.226494,
+          "mean": -0.226494
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999993,
+          "max": 0.999993,
+          "mean": 0.999993
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.180676,
+          "max": -0.180676,
+          "mean": -0.180676
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.180683,
+          "max": -0.180683,
+          "mean": -0.180683
+        }
+      }
+    },
+    "B": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_B",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_B/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.176553,
+          "max": 0.176553,
+          "mean": 0.176553
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.31168,
+          "max": -3.31168,
+          "mean": -3.31168
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.010553,
+          "max": 0.010553,
+          "mean": 0.010553
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.040167,
+          "max": 0.040167,
+          "mean": 0.040167
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999292,
+          "max": 0.999292,
+          "mean": 0.999292
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213669,
+          "max": -0.213669,
+          "mean": -0.213669
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.216389,
+          "max": -0.216389,
+          "mean": -0.216389
+        }
+      }
+    },
+    "C": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_C",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_C/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.176091,
+          "max": 0.176091,
+          "mean": 0.176091
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.321963,
+          "max": -3.321963,
+          "mean": -3.321963
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.010553,
+          "max": 0.010553,
+          "mean": 0.010553
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.040167,
+          "max": 0.040167,
+          "mean": 0.040167
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.99928,
+          "max": 0.99928,
+          "mean": 0.99928
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213669,
+          "max": -0.213669,
+          "mean": -0.213669
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.216586,
+          "max": -0.216586,
+          "mean": -0.216586
+        }
+      }
+    },
+    "D": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_D",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_D/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.178255,
+          "max": 0.178255,
+          "mean": 0.178255
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.283186,
+          "max": -3.283186,
+          "mean": -3.283186
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.008486,
+          "max": 0.008486,
+          "mean": 0.008486
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.052356,
+          "max": 0.052356,
+          "mean": 0.052356
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999296,
+          "max": 0.999296,
+          "mean": 0.999296
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213828,
+          "max": -0.213828,
+          "mean": -0.213828
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.216208,
+          "max": -0.216208,
+          "mean": -0.216208
+        }
+      }
+    },
+    "E": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_E",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_E/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.178255,
+          "max": 0.178255,
+          "mean": 0.178255
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.283183,
+          "max": -3.283183,
+          "mean": -3.283183
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.008486,
+          "max": 0.008486,
+          "mean": 0.008486
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.052356,
+          "max": 0.052356,
+          "mean": 0.052356
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999295,
+          "max": 0.999295,
+          "mean": 0.999295
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213828,
+          "max": -0.213828,
+          "mean": -0.213828
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.216209,
+          "max": -0.216209,
+          "mean": -0.216209
+        }
+      }
+    },
+    "F": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_F",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_F/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.17862,
+          "max": 0.17862,
+          "mean": 0.17862
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.273483,
+          "max": -3.273483,
+          "mean": -3.273483
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.008573,
+          "max": 0.008573,
+          "mean": 0.008573
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.052039,
+          "max": 0.052039,
+          "mean": 0.052039
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999402,
+          "max": 0.999402,
+          "mean": 0.999402
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213844,
+          "max": -0.213844,
+          "mean": -0.213844
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.2158,
+          "max": -0.2158,
+          "mean": -0.2158
+        }
+      }
+    },
+    "G": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_G",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_G/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.182927,
+          "max": 0.182927,
+          "mean": 0.182927
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.203158,
+          "max": -3.203158,
+          "mean": -3.203158
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.008465,
+          "max": 0.008465,
+          "mean": 0.008465
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.048227,
+          "max": 0.048227,
+          "mean": 0.048227
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999552,
+          "max": 0.999552,
+          "mean": 0.999552
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.212128,
+          "max": -0.212128,
+          "mean": -0.212128
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213616,
+          "max": -0.213616,
+          "mean": -0.213616
+        }
+      }
+    },
+    "H": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_H",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_H/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.173475,
+          "max": 0.173475,
+          "mean": 0.173475
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.366918,
+          "max": -3.366918,
+          "mean": -3.366918
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.008449,
+          "max": 0.008449,
+          "mean": 0.008449
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.051779,
+          "max": 0.051779,
+          "mean": 0.051779
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999922,
+          "max": 0.999922,
+          "mean": 0.999922
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213822,
+          "max": -0.213822,
+          "mean": -0.213822
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.216001,
+          "max": -0.216001,
+          "mean": -0.216001
+        }
+      }
+    },
+    "I": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_I",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_formal_AtoI_5to7m_20260429_013510/line_I/runtime_copy",
+      "status": "finished",
+      "resume_step": 5000000,
+      "total_steps": 7000000,
+      "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+      "precheck_ok": true,
+      "precheck_summary": {
+        "rows": 1,
+        "prob_replan_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.177411,
+          "max": 0.177411,
+          "mean": 0.177411
+        },
+        "logit_gap_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -3.297733,
+          "max": -3.297733,
+          "mean": -3.297733
+        },
+        "adv_mean_a0": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.008486,
+          "max": 0.008486,
+          "mean": 0.008486
+        },
+        "adv_mean_a1": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.052356,
+          "max": 0.052356,
+          "mean": 0.052356
+        },
+        "ratio_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": 0.999302,
+          "max": 0.999302,
+          "mean": 0.999302
+        },
+        "old_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.213828,
+          "max": -0.213828,
+          "mean": -0.213828
+        },
+        "new_logp_d_mean": {
+          "valid": 1,
+          "nan_or_inf": 0,
+          "nonzero": 1,
+          "min": -0.21634,
+          "max": -0.21634,
+          "mean": -0.21634
+        }
+      }
+    }
+  },
+  "status": "all_finished",
+  "finished_at": "2026-04-29T09:45:04.253379"
+}

@@ -1,0 +1,17 @@
+{
+  "baseline_label": "variant_a_baseline_disk",
+  "diverse_label": "variant_b_diverse_online",
+  "baseline_plateau_step": null,
+  "diverse_plateau_step": null,
+  "delta_plateau_step": null,
+  "delta_med_best": null,
+  "delta_med_tail20_mean": null,
+  "delta_step_med_leq_0_8": null,
+  "delta_probe_traj_qual_ratio": 0.3333333333333333,
+  "delta_probe_path_count2_ratio": 0.16666666666666666,
+  "delta_probe_diverse_ratio": 0.16666666666666666,
+  "min_diversity_gain_required": 0.1,
+  "diversity_gain_ok": true,
+  "shift_verdict": "inconclusive_missing_plateau",
+  "shift_min_steps": 80000
+}

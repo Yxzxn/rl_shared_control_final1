@@ -1,0 +1,17 @@
+{
+  "label": "variant_a_baseline_disk",
+  "variant": "baseline_disk",
+  "status": "ok",
+  "exit_code": 0,
+  "run_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_tiny_20260424_202631/variant_a_baseline_disk",
+  "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_tiny_20260424_202631/variant_a_baseline_disk/runtime_copy",
+  "stdout_log": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_tiny_20260424_202631/variant_a_baseline_disk/logs/train.stdout.log",
+  "train_log": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_tiny_20260424_202631/variant_a_baseline_disk/runtime_copy/logs/train_log.csv",
+  "train_elapsed_sec": 39.432247705059126,
+  "probe_episodes": 3,
+  "probe_diverse_ratio": 0.0,
+  "probe_occ_inner_mean": 0.2321616841818862,
+  "probe_occ_inner_std": 0.005797107076817453,
+  "probe_elapsed_sec": 0.5617620530538261,
+  "rows_total": 0
+}

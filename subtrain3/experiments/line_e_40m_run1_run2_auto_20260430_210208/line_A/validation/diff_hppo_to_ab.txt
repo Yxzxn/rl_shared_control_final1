@@ -1,0 +1,222 @@
+--- /home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy/model/hppo.py
++++ /home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_210208/line_A/runtime_copy/model/hppo_ab.py
+@@ -1,92 +1,60 @@
+ import copy
++import numpy as np
+ import torch
+ import torch.nn as nn
+ from torch.distributions import Categorical, Normal
+-import numpy as np
+-
+-
+-class _ScalarRunningMeanStd:
+-    def __init__(self, epsilon=1e-4):
+-        self.mean = 0.0
+-        self.var = 1.0
+-        self.count = float(epsilon)
+-
+-    def update(self, x):
+-        arr = np.asarray(x, dtype=np.float64).reshape(-1)
+-        if arr.size <= 0:
+-            return
+-        batch_mean = float(arr.mean())
+-        batch_var = float(arr.var())
+-        batch_count = float(arr.size)
+-        self._update_from_moments(batch_mean, batch_var, batch_count)
+-
+-    def _update_from_moments(self, batch_mean, batch_var, batch_count):
+-        delta = batch_mean - self.mean
+-        tot_count = self.count + batch_count
+-        new_mean = self.mean + delta * batch_count / max(tot_count, 1e-12)
+-        m_a = self.var * self.count
+-        m_b = batch_var * batch_count
+-        m2 = m_a + m_b + (delta ** 2) * self.count * batch_count / max(tot_count, 1e-12)
+-        new_var = m2 / max(tot_count, 1e-12)
+-        self.mean = float(new_mean)
+-        self.var = float(max(new_var, 1e-8))
+-        self.count = float(tot_count)
+-
+-    @property
+-    def std(self):
+-        return float(np.sqrt(max(self.var, 1e-8)))
+-
+-
+-class RolloutBuffer:
+-    def __init__(self):
+-        self.maps, self.vecs = [], []
+-        self.a_d, self.a_c = [], []
+-        self.z_c = []
+-        self.a_exec = []
+-        self.can_replan = []
+-        self.logp_d, self.logp_c = [], []
+-        self.rewards, self.dones, self.vals = [], [], []
+-        self.env_ids = []
+-
+-    def add(
+-        self,
+-        m,
+-        v,
+-        ad,
+-        ac,
+-        r,
+-        d,
+-        lpd,
+-        lpc,
+-        val,
+-        a_exec=None,
+-        zc=None,
+-        env_id=None,
+-        can_replan=None,
+-    ):
+-        self.maps.append(m); self.vecs.append(v)
+-        self.a_d.append(ad); self.a_c.append(ac)
+-        self.z_c.append(None if zc is None else np.asarray(zc, dtype=np.float32))
+-        self.a_exec.append(int(ad if a_exec is None else a_exec))
+-        self.can_replan.append(int(1 if (can_replan is None) else can_replan))
+-        self.rewards.append(r); self.dones.append(d)
+-        self.logp_d.append(lpd); self.logp_c.append(lpc); self.vals.append(val)
+-        self.env_ids.append(int(0 if env_id is None else env_id))
+-        
+-    def clear(self):
+-        self.__init__()
+-
+-class HPPO:
++
++from .hppo import HPPO as _BaseHPPO, RolloutBuffer
++
++
++class HPPO(_BaseHPPO):
++    """
++    Isolated A/B diagnostic variant:
++    - Run1 (A): split optimizer steps (critic / discrete / continuous), shared actor encoder
++    - Run2 (B): Run1 + split actor encoders (configured by split_actor_encoders=True)
++
++    This class keeps action semantics and environment coupling unchanged.
++    """
++
+     def __init__(self, net, config):
+-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+-        self.net = net.to(self.device)
++        super().__init__(net, config)
+         cfg = config["train"]
+-        self.discrete_action_adv_centering = bool(cfg.get("discrete_action_adv_centering", False))
+-        self.freeze_shared_policy_encoder = bool(cfg.get("freeze_shared_policy_encoder", False))
+-        if self.freeze_shared_policy_encoder:
+-            for p in self.net.policy_encoder.parameters():
+-                p.requires_grad = False
+-
+-        base_lr = float(cfg["lr"])
++        self.split_update_enabled = bool(cfg.get("split_update_enabled", True))
++        self.split_actor_encoders = bool(cfg.get("split_actor_encoders", False))
++
++        if self.split_actor_encoders and hasattr(self.net, "policy_encoder_c"):
++            # Optional freeze hook for split mode.
++            if bool(cfg.get("freeze_shared_policy_encoder", False)):
++                for p in self.net.policy_encoder_c.parameters():
++                    p.requires_grad = False
++
++        if self.split_update_enabled:
++            self._build_split_optimizers(cfg)
++
++        mode = "Run2/B(split encoder)" if self.split_actor_encoders else "Run1/A(shared encoder)"
++        print(
++            "[AB-HPPO] split_update_enabled=%s | mode=%s | target_kl_d=%.4f target_kl_c=%.4f | ent_d=%.4f ent_c=%.4f"
++            % (
++                str(self.split_update_enabled),
++                mode,
++                float(self.target_kl_d),
++                float(self.target_kl_c),
++                float(self.entropy_coef_d),
++                float(self.entropy_coef_c),
++            ),
++            flush=True,
++        )
++
++    def _trainable(self, params):
++        return [p for p in params if p.requires_grad]
++
++    def _make_adam(self, groups):
++        gs = [g for g in groups if len(g["params"]) > 0]
++        if len(gs) <= 0:
++            return None
++        return torch.optim.Adam(gs, eps=1e-5)
++
++    def _build_split_optimizers(self, cfg):
++        base_lr = float(cfg.get("lr", 1e-4))
+         discrete_lr = float(cfg.get("discrete_lr", base_lr))
+         shared_policy_lr = float(cfg.get("shared_policy_lr", base_lr))
+@@ -96,172 +64,362 @@
+         cont_mu_lr = float(cfg.get("continuous_mu_lr", base_lr))
+         cont_logstd_lr = float(cfg.get("continuous_logstd_lr", cont_mu_lr))
+-        actor_disc_params = list(self.net.actor_discrete.parameters())
+-        policy_enc_params = list(self.net.policy_encoder.parameters())
+-        critic_params = list(self.net.critic.parameters())
+-        value_enc_params = list(self.net.value_encoder.parameters())
+-        cnn_params = list(self.net.cnn.parameters())
+-        cont_mu_params = list(self.net.actor_continuous_mu.parameters())
+-        cont_logstd_params = [self.net.actor_continuous_logstd]
+-
+-        excluded = {id(p) for p in (
+-            actor_disc_params
+-            + policy_enc_params
+-            + critic_params
+-            + value_enc_params
+-            + cnn_params
+-            + cont_mu_params
+-            + cont_logstd_params
+-        )}
+-        base_other_params = [p for p in self.net.parameters() if (id(p) not in excluded)]
+-
+-        def _trainable(ps):
+-            return [p for p in ps if p.requires_grad]
+-
+-        param_groups = []
+-        group_specs = [
+-            (_trainable(base_other_params), base_lr),
+-            (_trainable(cnn_params), cnn_lr),
+-            (_trainable(policy_enc_params), shared_policy_lr),
+-            (_trainable(actor_disc_params), discrete_lr),
+-            (_trainable(value_enc_params), value_encoder_lr),
+-            (_trainable(critic_params), critic_lr),
+-            (_trainable(cont_mu_params), cont_mu_lr),
+-            (_trainable(cont_logstd_params), cont_logstd_lr),
+-        ]
+-        for params, lr in group_specs:
+-            if len(params) > 0:
+-                param_groups.append({"params": params, "lr": float(lr)})
+-
+-        if len(param_groups) <= 0:
+-            raise RuntimeError("No trainable parameters found for optimizer.")
+-
+-        self.optimizer = torch.optim.Adam(param_groups, eps=1e-5)
+-        self.gamma = cfg["gamma"]
+-        self.lam = cfg["gae_lambda"]
+-        self.clip = cfg["clip_ratio"]
+-        self.epochs = cfg["ppo_epochs"]
+-        self.mini_batch_size = int(cfg.get("mini_batch_size", max(256, cfg.get("batch_size", 2048) // 2)))
+-        self.value_coef = float(cfg.get("value_coef", 0.5))
+-        self.continuous_policy_coef = float(cfg.get("continuous_policy_coef", 1.0))
+-        self.entropy_coef_d = float(cfg.get("entropy_coef_d", 0.03))
+-        self.entropy_coef_c = float(cfg.get("entropy_coef_c", 0.003))
+-        self.action_squash_eps = float(cfg.get("action_squash_eps", 1e-6))
+-        # Continuous action bounds for intention-domain parameters.
+-        self._action_low = torch.as_tensor([0.5, 0.1], dtype=torch.float32, device=self.device)
+-        self._action_span = torch.as_tensor([4.5, 3.4], dtype=torch.float32, device=self.device)
+-        self.target_kl = float(cfg.get("target_kl", 0.0))
+-        # Allow separate KL limits for discrete/continuous branches.
+-        self.target_kl_d = float(cfg.get("target_kl_d", self.target_kl))
+-        self.target_kl_c = float(cfg.get("target_kl_c", self.target_kl))
+-        self.kl_precheck_enabled = bool(cfg.get("kl_precheck_enabled", True))
+-        self.kl_guard_enabled = bool(cfg.get("kl_guard_enabled", True))
+-        self.kl_hard_stop_mult = float(max(1.0, cfg.get("kl_hard_stop_mult", 2.0)))
+-        self.kl_rollback_enabled = bool(cfg.get("kl_rollback_enabled", True))
+-        # If enabled, rollback restores model + optimizer + scaler states.
+-        self.kl_rollback_full_state = bool(cfg.get("kl_rollback_full_state", True))
+-        self.grad_clip_norm = float(cfg.get("grad_clip_norm", 0.5))
+-        self.value_norm = bool(cfg.get("value_norm", False))
+-        self.value_norm_eps = float(cfg.get("value_norm_eps", 1e-4))
+-        self.value_rms = _ScalarRunningMeanStd(epsilon=self.value_norm_eps)
+-        self.amp_enabled = bool(cfg.get("use_amp", True)) and (self.device.type == "cuda")
+-        amp_dtype = str(cfg.get("amp_dtype", "float16")).lower()
+
+... truncated 1156 lines ...

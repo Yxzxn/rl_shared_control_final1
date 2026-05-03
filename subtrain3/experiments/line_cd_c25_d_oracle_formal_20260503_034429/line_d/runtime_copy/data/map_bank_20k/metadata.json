@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "created_at": "2026-04-27T20:37:23.937289+00:00",
+  "total_maps": 20000,
+  "target_total_maps": 20000,
+  "shard_size": 250,
+  "num_shards": 80,
+  "map_size": 10.0,
+  "resolution": 0.05,
+  "grid_size": 200,
+  "shards": [
+    {
+      "file": "shard_00000.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00001.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00002.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00003.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00004.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00005.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00006.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00007.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00008.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00009.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00010.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00011.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00012.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00013.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00014.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00015.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00016.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00017.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00018.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00019.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00020.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00021.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00022.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00023.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00024.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00025.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00026.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00027.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00028.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00029.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00030.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00031.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00032.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00033.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00034.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00035.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00036.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00037.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00038.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00039.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00040.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00041.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00042.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00043.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00044.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00045.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00046.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00047.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00048.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00049.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00050.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00051.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00052.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00053.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00054.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00055.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00056.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00057.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00058.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00059.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00060.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00061.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00062.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00063.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00064.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00065.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00066.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00067.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00068.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00069.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00070.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00071.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00072.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00073.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00074.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00075.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00076.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00077.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00078.npz",
+      "count": 250
+    },
+    {
+      "file": "shard_00079.npz",
+      "count": 250
+    }
+  ],
+  "elapsed_sec": 7892.723553403001,
+  "seed": 609764325
+}

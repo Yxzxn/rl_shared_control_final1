@@ -1,0 +1,23 @@
+{
+  "label": "variant_a_baseline_disk",
+  "variant": "baseline_disk",
+  "status": "ok",
+  "exit_code": 0,
+  "run_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_paperprobe_20260424_204804/variant_a_baseline_disk",
+  "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_paperprobe_20260424_204804/variant_a_baseline_disk/runtime_copy",
+  "stdout_log": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_paperprobe_20260424_204804/variant_a_baseline_disk/logs/train.stdout.log",
+  "train_log": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_paperprobe_20260424_204804/variant_a_baseline_disk/runtime_copy/logs/train_log.csv",
+  "train_elapsed_sec": 0.0002927829045802355,
+  "probe_episodes": 6,
+  "probe_diverse_ratio": 0.0,
+  "probe_path_count2_ratio": 0.0,
+  "probe_occ_inner_mean": 0.23254004693398633,
+  "probe_occ_inner_std": 0.007740408286291203,
+  "probe_traj_unique_mean": 12.0,
+  "probe_traj_unique_ratio_mean": 1.0,
+  "probe_traj_pair_rms_mean": 2.8980084284105234,
+  "probe_traj_bidir_ratio": 1.0,
+  "probe_traj_qual_ratio": 0.0,
+  "probe_elapsed_sec": 143.95416931202635,
+  "rows_total": 0
+}

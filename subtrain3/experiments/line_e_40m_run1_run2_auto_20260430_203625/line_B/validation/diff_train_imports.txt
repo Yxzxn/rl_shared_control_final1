@@ -1,0 +1,17 @@
+--- /home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy/train.py
++++ /home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_203625/line_B/runtime_copy/train.py
+@@ -9,6 +9,6 @@
+ from env.shared_env import SharedEnv
+ from env.subproc_vec_env import SubprocVecEnv
+-from model.network import SharedControlNet
+-from model.hppo import HPPO, RolloutBuffer
++from model.network_ab import SharedControlNet
++from model.hppo_ab import HPPO, RolloutBuffer
+ from utils.logger import Logger
+ from utils.checkpoint import save_model, load_latest_model
+@@ -203,4 +203,5 @@
+         activation_fn=str(config["train"].get("activation_fn", "relu")),
+         activation_negative_slope=float(config["train"].get("activation_negative_slope", 0.01)),
++        split_actor_encoders=bool(config["train"].get("split_actor_encoders", False)),
+     )
+     agent = HPPO(net, config)

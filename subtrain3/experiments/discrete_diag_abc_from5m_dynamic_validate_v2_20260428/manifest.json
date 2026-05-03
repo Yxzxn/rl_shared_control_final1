@@ -1,0 +1,23 @@
+{
+  "source_runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy",
+  "base_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth",
+  "resume_step": 5000000,
+  "total_steps": 5004096,
+  "precheck_updates": 1,
+  "run_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "lines": {
+    "A": {
+      "line_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_abc_from5m_dynamic_validate_v2_20260428/line_A",
+      "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_abc_from5m_dynamic_validate_v2_20260428/line_A/runtime_copy",
+      "status": "precheck_failed",
+      "precheck_ok": false,
+      "precheck_summary": {
+        "error": "csv_empty"
+      }
+    }
+  }
+}

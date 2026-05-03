@@ -1,0 +1,6 @@
+source_runtime: /home/fin/rl_shared_control_final1/subtrain3/experiments/subtrain3_40m_default_then_hreward_official_20260426_071609/full_run/runtime_copy
+source_ckpt: /home/fin/rl_shared_control_final1/subtrain3/experiments/subtrain3_40m_default_then_hreward_official_20260426_071609/full_run/runtime_copy/checkpoints/model_step_19500000.pth
+resume_step: 19500000
+target_total_steps: 30000000
+runtime_dir: /home/fin/rl_shared_control_final1/subtrain3/experiments/subtrain3_phase1_resume_20to30m_20260426_165025/runtime_copy
+train_log_csv: /home/fin/rl_shared_control_final1/subtrain3/experiments/subtrain3_phase1_resume_20to30m_20260426_165025/runtime_copy/logs/train_phase1_resume_20to30.csv

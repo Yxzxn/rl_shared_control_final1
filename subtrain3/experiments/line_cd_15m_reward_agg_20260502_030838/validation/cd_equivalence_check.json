@@ -1,0 +1,99 @@
+{
+  "hash_match_C": {
+    "train.py": true,
+    "model/network.py": true,
+    "model/hppo.py": true,
+    "env/shared_env.py": true,
+    "planner/intention_domain.py": true
+  },
+  "hash_match_D": {
+    "train.py": true,
+    "model/network.py": true,
+    "model/hppo.py": true,
+    "env/shared_env.py": true,
+    "planner/intention_domain.py": true
+  },
+  "main_vs_C_train_same": {
+    "lr": [
+      0.0001,
+      0.0001,
+      true
+    ],
+    "lr_actor_d": [
+      0.0001,
+      0.0001,
+      true
+    ],
+    "lr_actor_c": [
+      6e-05,
+      6e-05,
+      true
+    ],
+    "lr_critic": [
+      0.0001,
+      0.0001,
+      true
+    ],
+    "continuous_mu_lr": [
+      6e-05,
+      6e-05,
+      true
+    ],
+    "continuous_logstd_lr": [
+      3e-05,
+      3e-05,
+      true
+    ],
+    "target_kl_d": [
+      0.03,
+      0.03,
+      true
+    ],
+    "target_kl_c": [
+      0.12,
+      0.12,
+      true
+    ],
+    "entropy_coef_d": [
+      0.01,
+      0.01,
+      true
+    ],
+    "entropy_coef_c": [
+      0.003,
+      0.003,
+      true
+    ],
+    "entropy_coef_d_fixed": [
+      0.01,
+      0.01,
+      true
+    ],
+    "entropy_coef_c_fixed": [
+      0.003,
+      0.003,
+      true
+    ],
+    "continuous_policy_coef": [
+      0.8,
+      0.8,
+      true
+    ]
+  },
+  "C_reward_mode": "reconstruct",
+  "D_reward_mode": "mean",
+  "expected_diff_fields": {
+    "total_steps": [
+      15000000,
+      15000000
+    ],
+    "log_csv_path": [
+      "logs/train_log_line_c_15m.csv",
+      "logs/train_log_line_d_15m.csv"
+    ],
+    "reward_mode": [
+      "reconstruct",
+      "mean"
+    ]
+  }
+}

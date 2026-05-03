@@ -1,0 +1,16 @@
+{
+  "line": "F",
+  "intent": "离散头低学习率(discrete_lr=base*0.3)",
+  "fields": [
+    "prob_replan_mean",
+    "logit_gap_mean",
+    "adv_mean_a0",
+    "adv_mean_a1",
+    "ratio_d_mean",
+    "old_logp_d_mean",
+    "new_logp_d_mean"
+  ],
+  "resume_step": 5000000,
+  "total_steps": 7000000,
+  "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_logging_20260428_183634/runtime_copy/checkpoints_8m_diag/model_step_5000000.pth"
+}

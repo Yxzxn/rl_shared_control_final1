@@ -1,0 +1,16 @@
+{
+  "line": "A",
+  "intent": "固定低离散熵",
+  "fields": [
+    "prob_replan_mean",
+    "logit_gap_mean",
+    "adv_mean_a0",
+    "adv_mean_a1",
+    "ratio_d_mean",
+    "old_logp_d_mean",
+    "new_logp_d_mean"
+  ],
+  "resume_step": 6000000,
+  "total_steps": 7000000,
+  "seed_checkpoint": "/home/fin/rl_shared_control_final1/subtrain3/experiments/discrete_diag_abc_from5m_official_20260429_0012/line_A/runtime_copy/checkpoints/model_step_6000000.pth"
+}

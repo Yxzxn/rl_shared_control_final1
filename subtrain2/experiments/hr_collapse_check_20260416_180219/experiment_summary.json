@@ -1,0 +1,28 @@
+{
+  "verdict": "fail",
+  "start_step": 5000000,
+  "target_end_step": 7000000,
+  "last_step": 6995853,
+  "reached_target": false,
+  "collapsed": false,
+  "collapse_step": null,
+  "criterion": {
+    "window_rows": 20,
+    "h_mu_max": 0.55,
+    "r_mu_max": 0.12
+  },
+  "tail20": {
+    "mu_h_mean": 1.6024233000000003,
+    "mu_r_mean": 0.9522518000000002,
+    "h_trig_mean": 1.9528649999999999,
+    "r_trig_mean": 1.28863,
+    "replan_ratio": 0.08172,
+    "sampled_replan_ratio": 0.179935,
+    "can_replan_ratio": 0.5742400000000001,
+    "trigger_given_can": 0.14293999999999998,
+    "invalid_trigger_rate": 0.003565
+  },
+  "train_exit_code": 0,
+  "run_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/hr_collapse_check_20260416_180219",
+  "train_log_csv": "/home/fin/rl_shared_control_final1/subtrain2/experiments/hr_collapse_check_20260416_180219/logs/train_log.csv"
+}

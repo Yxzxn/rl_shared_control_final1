@@ -1,0 +1,41 @@
+--- /home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy/train.py
++++ /home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_205633/line_A/runtime_copy/train.py
+@@ -9,6 +9,6 @@
+ from env.shared_env import SharedEnv
+ from env.subproc_vec_env import SubprocVecEnv
+-from model.network import SharedControlNet
+-from model.hppo import HPPO, RolloutBuffer
++from model.network_ab import SharedControlNet
++from model.hppo_ab import HPPO, RolloutBuffer
+ from utils.logger import Logger
+ from utils.checkpoint import save_model, load_latest_model
+@@ -203,4 +203,5 @@
+         activation_fn=str(config["train"].get("activation_fn", "relu")),
+         activation_negative_slope=float(config["train"].get("activation_negative_slope", 0.01)),
++        split_actor_encoders=bool(config["train"].get("split_actor_encoders", False)),
+     )
+     agent = HPPO(net, config)
+@@ -623,4 +624,11 @@
+                     new_logp_d_mean = float(update_stats.get("new_logp_d_mean", 0.0))
+                     entropy_d_by_can = float(update_stats.get("entropy_d_by_can", 0.0))
++                    early_stop_d = int(update_stats.get("early_stop_d", update_early_stop))
++                    early_stop_c = int(update_stats.get("early_stop_c", update_early_stop))
++                    epochs_ran_d = int(update_stats.get("epochs_ran_d", update_epochs_ran))
++                    epochs_ran_c = int(update_stats.get("epochs_ran_c", update_epochs_ran))
++                    exec_sample_count = float(update_stats.get("exec_sample_count", 0.0))
++                    exec_sample_ratio = float(update_stats.get("exec_sample_ratio", 0.0))
++                    skip_update_c_batch_count = int(update_stats.get("skip_update_c_batch_count", 0))
+ 
+                     if entropy_adapt_enabled:
+@@ -763,4 +771,11 @@
+                         new_logp_d_mean,
+                         entropy_d_by_can,
++                        early_stop_d,
++                        early_stop_c,
++                        epochs_ran_d,
++                        epochs_ran_c,
++                        exec_sample_count,
++                        exec_sample_ratio,
++                        skip_update_c_batch_count,
+                     )
+                     elapsed = max(time.perf_counter() - window_start, 1e-6)

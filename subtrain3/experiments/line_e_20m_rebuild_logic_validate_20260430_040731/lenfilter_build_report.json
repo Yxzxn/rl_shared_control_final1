@@ -1,0 +1,31 @@
+{
+  "experiment_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_20m_rebuild_logic_validate_20260430_040731",
+  "runtime_copy": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_20m_rebuild_logic_validate_20260430_040731/runtime_copy",
+  "map_bank_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_20m_rebuild_logic_validate_20260430_040731/runtime_copy/data/map_bank_20k",
+  "cap": 2.3375104475,
+  "target_maps": 20000,
+  "build_stats": {
+    "generated": 0,
+    "accepted": 0,
+    "rejected_low": 0,
+    "rejected_high": 0,
+    "num_shards": 0
+  },
+  "length_gate": {
+    "min_len_m": 18.096264839172363,
+    "max_len_m": 22.070051956176755,
+    "keep_rate_est": 0.41796875,
+    "contamination_est": 0.24299065420560748,
+    "from_rows": 256
+  },
+  "elapsed_sec": 0.0,
+  "pipeline": {
+    "built_map_bank": false,
+    "trained": true,
+    "validated": true,
+    "train_total_steps": 256,
+    "train_resume_from_checkpoint": false,
+    "train_rebuild_before_train": false,
+    "validate_max_steps": 20
+  }
+}

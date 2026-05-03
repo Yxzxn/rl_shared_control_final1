@@ -1,7 +1,7 @@
 train:
   total_steps: 20000000
   save_interval: 100000
-  resume_from_checkpoint: false
+  resume_from_checkpoint: true
   resume_max_step: 20000000
   batch_size: 2048
   ppo_epochs: 4

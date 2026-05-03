@@ -1,0 +1,13 @@
+{
+  "source_runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_kl0010_c003_official_20260429_233453/runtime_copy",
+  "runtime_copy": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_20260430_025346/runtime_copy",
+  "cap": 2.3375104475,
+  "gate": {
+    "min_len_m": 18.096264839172363,
+    "max_len_m": 22.070051956176755,
+    "keep_rate_est": 0.41796875,
+    "contamination_est": 0.24299065420560748,
+    "from_rows": 256
+  },
+  "note": "dry-run only, no map bank built"
+}

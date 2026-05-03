@@ -1,0 +1,15 @@
+{
+  "adjacent_pair_count": 128,
+  "effective_pair_count": 128,
+  "low_pair_count": 107,
+  "d0": 0.299821053147316,
+  "alpha_base": 0.3333748269081116,
+  "alpha_extra": 0.06577016711235047,
+  "gain_q": 0.3033748269081116,
+  "gain_p95": 0.31914499402046204,
+  "low_gain_mean": -0.011275100569615006,
+  "pred_net_positive_ratio": 0.009345794392523364,
+  "pred_penalty_min": 0.3333748269081116,
+  "pred_penalty_max": 0.39914499402046205,
+  "note": "calibrated_from_rollout"
+}

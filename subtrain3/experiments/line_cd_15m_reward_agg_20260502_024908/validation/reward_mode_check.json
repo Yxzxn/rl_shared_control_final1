@@ -1,0 +1,20 @@
+{
+  "c": {
+    "mode": "reconstruct",
+    "reward": 0.637079520239919,
+    "sum": 3.0155890689916762,
+    "mean": 0.6031178137983353,
+    "reconstruct": 0.637079520239919,
+    "info_mode": "reconstruct",
+    "steps": 5
+  },
+  "d": {
+    "mode": "mean",
+    "reward": 0.5602918569969241,
+    "sum": 2.8014592849846203,
+    "mean": 0.5602918569969241,
+    "reconstruct": 0.6173005599832998,
+    "info_mode": "mean",
+    "steps": 5
+  }
+}

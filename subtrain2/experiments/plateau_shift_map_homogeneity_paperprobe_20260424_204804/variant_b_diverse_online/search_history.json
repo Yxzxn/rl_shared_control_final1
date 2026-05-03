@@ -1,0 +1,16 @@
+{
+  "search_episodes": 4,
+  "target_probe_traj_qual_ratio": 0.35,
+  "history": [
+    {
+      "obstacle_min": 4,
+      "obstacle_max": 6,
+      "probe_traj_qual_ratio": 0.5,
+      "probe_path_count2_ratio": 0.5,
+      "probe_traj_unique_mean": 12.0,
+      "probe_traj_pair_rms_mean": 2.3562742438393105
+    }
+  ],
+  "selected_obstacle_min": 4,
+  "selected_obstacle_max": 6
+}

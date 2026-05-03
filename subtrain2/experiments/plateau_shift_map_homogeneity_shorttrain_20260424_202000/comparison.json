@@ -1,0 +1,13 @@
+{
+  "baseline_label": "variant_a_baseline_disk",
+  "diverse_label": "variant_b_diverse_online",
+  "baseline_plateau_step": null,
+  "diverse_plateau_step": null,
+  "delta_plateau_step": null,
+  "delta_med_best": 0.4637999999999999,
+  "delta_med_tail20_mean": 0.5169285714285714,
+  "delta_step_med_leq_0_8": null,
+  "delta_probe_diverse_ratio": 0.0,
+  "shift_verdict": "inconclusive_missing_plateau",
+  "shift_min_steps": 80000
+}

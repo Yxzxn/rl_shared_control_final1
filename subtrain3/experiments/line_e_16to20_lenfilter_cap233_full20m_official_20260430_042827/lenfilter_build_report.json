@@ -1,0 +1,54 @@
+{
+  "experiment_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827",
+  "runtime_copy": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy",
+  "map_bank_dir": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy/data/map_bank_20k",
+  "cap": 2.3375104475,
+  "target_maps": 20000,
+  "build_stats": {
+    "generated": 45271,
+    "accepted": 20000,
+    "rejected_low": 14869,
+    "rejected_high": 10402,
+    "num_shards": 80
+  },
+  "length_gate": {
+    "min_len_m": 18.096264839172363,
+    "max_len_m": 22.070051956176755,
+    "keep_rate_est": 0.41796875,
+    "contamination_est": 0.24299065420560748,
+    "from_rows": 256
+  },
+  "bucket_len_stats": {
+    "emed_lt_1p0": {
+      "count": 57,
+      "len_mean_m": 16.554798762003582,
+      "len_p10_m": 14.869669342041016,
+      "len_p50_m": 16.393138885498047,
+      "len_p90_m": 18.629680252075197
+    },
+    "emed_between_1p0_1p6": {
+      "count": 140,
+      "len_mean_m": 19.860481698172432,
+      "len_p10_m": 16.9972261428833,
+      "len_p50_m": 19.53985595703125,
+      "len_p90_m": 23.599905776977543
+    },
+    "emed_gt_1p6": {
+      "count": 59,
+      "len_mean_m": 21.81790626655191,
+      "len_p10_m": 17.107403182983397,
+      "len_p50_m": 22.457172393798828,
+      "len_p90_m": 25.772552490234375
+    }
+  },
+  "elapsed_sec": 18365.549154043198,
+  "pipeline": {
+    "built_map_bank": true,
+    "trained": true,
+    "validated": false,
+    "train_total_steps": 20000000,
+    "train_resume_from_checkpoint": false,
+    "train_rebuild_before_train": false,
+    "validate_max_steps": 80
+  }
+}

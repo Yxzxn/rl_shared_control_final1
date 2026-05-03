@@ -1,0 +1,17 @@
+{
+  "label": "variant_b_diverse_online",
+  "variant": "diverse_online",
+  "status": "ok",
+  "exit_code": 0,
+  "run_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_probeonly_20260424_201433/variant_b_diverse_online",
+  "runtime_dir": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_probeonly_20260424_201433/variant_b_diverse_online/runtime_copy",
+  "stdout_log": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_probeonly_20260424_201433/variant_b_diverse_online/logs/train.stdout.log",
+  "train_log": "/home/fin/rl_shared_control_final1/subtrain2/experiments/plateau_shift_map_homogeneity_probeonly_20260424_201433/variant_b_diverse_online/runtime_copy/logs/train_log.csv",
+  "train_elapsed_sec": 0.020926188095472753,
+  "probe_episodes": 20,
+  "probe_diverse_ratio": 0.0,
+  "probe_occ_inner_mean": 0.2211802367105397,
+  "probe_occ_inner_std": 0.0026041533887434997,
+  "probe_elapsed_sec": 1088.104909109068,
+  "rows_total": 0
+}

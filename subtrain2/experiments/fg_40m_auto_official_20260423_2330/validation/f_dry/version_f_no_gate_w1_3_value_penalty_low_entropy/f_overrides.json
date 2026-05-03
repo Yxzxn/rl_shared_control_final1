@@ -1,0 +1,5 @@
+{
+  "f_logstd_min": -5.0,
+  "f_entropy_coef_d": 0.01,
+  "f_entropy_coef_c": 0.001
+}

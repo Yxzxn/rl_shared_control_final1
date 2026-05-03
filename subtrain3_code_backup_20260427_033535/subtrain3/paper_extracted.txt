@@ -1,0 +1,1389 @@
+
+===== PAGE 1 =====
+A Shared Control Framework for Mobile Robots
+with Planning-Level Intention Prediction
+Jinyu Zhang, Lijun Han,Member, IEEE, Feng Jian, Lingxi Zhang and Hesheng Wang,Senior Member, IEEE
+Abstract—In mobile robot shared control, effectively under-
+standing human motion intention is critical for seamless human-
+robot collaboration. This paper presents a novel shared control
+framework featuring planning-level intention prediction. A path
+replanning algorithm is designed to adjust the robot’s desired
+trajectory according to inferred human intentions. To represent
+future motion intentions, we introduce the concept of an intention
+domain, which serves as a constraint for path replanning. The
+intention-domain prediction and path replanning problems are
+jointly formulated as a Markov Decision Process and solved
+through deep reinforcement learning. In addition, a Voronoi-
+based human trajectory generation algorithm is developed, allow-
+ing the model to be trained entirely in simulation without human
+participation or demonstration data. Extensive simulations and
+real-world user studies demonstrate that the proposed method
+significantly reduces operator workload and enhances safety,
+without compromising task efficiency compared with existing
+assistive teleoperation approaches.
+Index Terms—mobile robot shared control, human intention
+prediction, deep reinforcement learning
+I. INTRODUCTION
+A. Motivation
+M
+OBILE robots have advanced significantly in locomo-
+tion, perception, and navigation. However, they still
+struggle to handle demanding real-world tasks such as search
+and rescue. Their limitations in perception and cognitive
+awareness prevent them from adapting to complex and un-
+predictable environments. A promising direction to overcome
+these challenges is the integration of a human operator into the
+system, which is often referred to as a shared control frame-
+work. It leverages the complementary strengths of humans and
+robots: human adaptability and contextual awareness on one
+side, and robotic efficiency and precision on the other. As a
+result, system performance can be substantially improved.
+In many tasks, mobile robots are expected to reach a target
+location or follow a predefined path. However, in practical
+missions, unforeseen events such as sudden environmental
+changes make it difficult to define these goals or trajectories
+beforehand. Consequently, human operators must guide the
+robot in real time, drawing on their experience and situational
+awareness. For effective collaboration, the robot must also act
+intelligently, adjusting its behavior according to the ongoing
+task and environmental cues. Therefore, how to best coordinate
+the two sources of intelligence from the human and the robot
+to ensure both safety and efficiency during task execution
+becomes a challenge.
+To solve this problem, a common approach is to have
+the human operator directly decide the motion of the robot
+and convey his/her intention explicitly. Following this setup,
+several shared control frameworks have been proposed to
+blend human and autonomous inputs; for example, to help
+avoid collisions [1] or to provide assistive motion in a task-
+appropriate way [2]. However, commanding direct motion
+inputs requires a high commitment of the human, especially
+in complex tasks or cluttered environments.
+To reduce this burden, other approaches extend shared
+control to the planning level. In this setting, the robot gen-
+erates an initial trajectory using prior information before task
+execution. During operation, the robot continuously predicts
+human motion intentions and adjusts its desired trajectory
+accordingly. Therefore, when the trajectory aligns with the
+operator’s intention, robot can move autonomously, effec-
+tively reducing the operator’s workload. To implement this,
+[3] [4] rely on predefined models of user motion patterns
+and adjust the trajectory through deformation or replanning.
+However, due to the limited expressive capacity of explicit
+models, unmodeled human intentions may be ignored, thereby
+restricting robot control authority. To address this, [5] [6]
+capture motion patterns from the human demonstration data
+and generate the predicted trajectory in a receding-horizon
+fashion. Although these methods can capture the inherent
+multimodality of human actions, i.e. the possibility of multiple
+highly distinct futures, the generated trajectories often lack
+environmental constraints, making it difficult to guarantee safe
+robot operation.
+Motivated by the limitations of existing shared control
+paradigms, we propose a novel mobile robot shared control
+framework with planning-level human intention prediction. In
+this framework, the human operator can not only intervene in
+the robot’s current motion through a local shared controller
+but also modify the robot’s desired path to influence its future
+motion plan. We proposed a path replanning algorithm to
+update the robot’s desired path according to inferred human
+motion intentions, expressed as an intention domain. This
+domain is modeled as a conical region in two-dimensional
+space, encapsulating the likely area of the operator’s intended
+movement over a short horizon. This representation enables
+the robot to infer short-term human goals while maintaining
+trajectory safety and efficiency. The proposed method inte-
+grates the reliability of rule-based planning with the flexibility
+of learning-based intention prediction. The algorithm performs
+replanning in two phases: in the first stage, it predicts the
+intention domain using contextual information and generates
+a trajectory segment within it. In the second stage, it completes
+the path by planning from the endpoint of the initial segment to
+the final task goal. We jointly model intention-domain predic-
+tion and path replanning as a Markov Decision Process, solved
+arXiv:2511.08912v1  [cs.RO]  12 Nov 2025
+
+===== PAGE 2 =====
+via deep reinforcement learning. A V oronoi-based trajectory
+generation algorithm is further developed to support learning
+entirely in simulation without requiring human participation
+or demonstration data.
+B. Related Work
+1) Mobile Robot Shared Control:Shared Control has
+played a major role in mobile robots as it has the potential
+to combine the strengths of human in global planning and
+coarse control and machine in fine motion control [7]. It
+has been widely used in the field of teleoperation [8] [9]
+[10] [11] [12] [13], operation of personal mobility platform
+[4] and co-transportation [5] [6] [14] [15]. For assisting the
+teleoperation of a mobile robot, a shared control law based
+on a hysteresis switch was proposed in [1] to guarantee the
+safety of the system without hitting any obstacles. To further
+reduce the operational and cognitive burden of humans, a
+bilateral shared framework was proposed in [8], where human
+operator allowed to modify online the shape of a planned
+path. In [9], a shared controller for Uncrewed Ground Vehicles
+(UGV) teleoperation was introduced, effectively deploying
+human robot shared control in the field. [10] developed a novel
+trilateral shared control architecture based on the velocity and
+force coordination of a dual-user haptic tele-training system
+for a hexapod robot. [11] and [12] have introduced a co-
+navigation algorithm, where robot provides haptic guidance
+and path suggestions for both collision avoidance and guidance
+to a target. However, above approaches do not predict human
+intention during the task execution, which limits it to provide
+task-appropriate assistance to human operator.
+2) Human Intention Prediction:In order to provide more
+useful assistance, researchers studying human-robot collabo-
+ration have dedicated significant effort to developing methods
+for human intention inference and action prediction. [16]
+divide relevant literature into three sections: inferring the
+human’s intentions and goals, inferring specific collaborative
+features of the human, and predicting the human’s future
+movement in space. The problem we focus on in this article
+can be considered as inferring the human’s intentions and
+goals, that is, reasoning about the unobservable human goal-
+oriented constructs that underlie their behavior. Reference
+[17] formulates a shared autonomy framework for robotic
+manipulators as a discrete-action partially observable Markov
+decision process (POMDP). The system predicts human grasp-
+ing intentions and selects among goal-directed actions, non-
+assistive actions, and information-gathering actions to support
+effective collaboration. Reference [18] employs a fast ran-
+domized motion planner to generate multiple feasible motion
+plans as candidates for the predicted human intention and
+selects the best plan based on the energy function that includes
+human adjustment efforts. In [19] , subgoals are extracted from
+human demonstration trajectories as a representation of user
+intention in hydraulic manipulator teleoperation. Based on this,
+an intention prediction based arbitration rule was established
+to blend the controllers of the human and robot. However, as
+we discussed earlier, above approaches have reduced intents
+to a selection of one of several goals or a limited numbers of
+strategies, ignoring those unmodeled intents. To mitigate the
+shortage of explicit intention model, some researchers directly
+predict future human desired trajectory or actions in human-
+robot collaboration. Authors in [20] developes a Gaussian
+Process Regression (GPR)-based approach to predict future
+human motions in a human-robot collaborative sawing task.
+The approach in [21] introduces a hybrid recurrent neural
+network to infer human motion intentions in collaborative
+assembly tasks, thereby enhancing interaction efficiency and
+coordination. Reference [22] proposed a learning-based model
+combining cascaded Long Short-Term Memory (LSTM) and
+Fully Connected (FC) layers to predict human desired trajec-
+tories in physical human-robot interaction. The approach in
+[23] predicts the human’s force using a Deep Learning model
+in a Human-Robot collaborative object transportation task
+to improve human-robot interaction effectiveness. However,
+in practice, these method need extra low-level controller to
+guarantee the safety of predicted actions. Moreover, supervised
+learning method also relies on the quality of the available
+training data for accuracy, which are difficult to collect about
+humans, especially in specialized contexts like human-robot
+collaboration.
+3) Human In the Loop Reinforcement Learning:Human in
+the loop reinforcement learning are a topic of active research.
+Integrating human inputs into learning process help agents
+to customize behavior and adapt to dynamic human needs,
+perceptions, and physical activities [24]. In many cases, it
+leverage human feedback to train autonomous agents, as a
+form of human-aided learning, to enhance the convergence
+rate and the quality of learned knowledge, e.g. the TAMER
+framework [25]. However, under shared control setting, the
+agent will always need cooperate with user to accomplish
+the task, due to the lack of the information that is private
+to the user and relevant to the task. Authors in [26] propose
+a deep reinforcement learning (DRL) framework for model-
+free shared control. The success of assisting user in drone-
+flying tasks illustrates the potential for DRL to enable flexible
+and practical assistive systems. In [27], authors train an agent
+cooperator in a real-world collaborative maze game using
+DRL. The study results show the existence of human-robot
+co-learning and the potential to tailor RL policies to human
+personalization. To leverage the power of simulation to train
+RL policies in human-involved task, Iterative-Sim-to-Real (i-
+S2R) was proposed in [28] . It bootstraps from a simple model
+of human behavior and alternates between training in simu-
+lation and deploying in the real world, refining both human
+behavior model and the policy. Inspired by these approaches,
+our work jointly addresses intention-domain prediction and
+path replanning within a unified deep reinforcement learning
+framework. To accelerate the training process, we further in-
+troduce a human trajectory generation algorithm that replaces
+real human operation, enabling model training to be conducted
+entirely in simulation.
+C. Contributions
+In this work, we present a novel shared control framework
+for mobile robots that incorporates planning-level human in-
+tention prediction. This framework enables humans and robots
+
+===== PAGE 3 =====
+Shared 
+Controller
+ 
+ 
+ 
+Environmental 
+Observation
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Visual 
+Feedback
+Global Map
+and 
+Robot Position
+ 
+ 
+ 
+Fig. 1. System configuration.
+to share the authority at both control and planning level in a
+flexible and safe manner.
+The main contributions of this article are as follows.
+1) We introduce a closed-cone formulation of the intention
+domain and develop an intention-aware path replanning
+algorithm that leverages this representation to modify the
+robot’s desired trajectory safely and efficiently.
+2) We jointly learn both intention-domain prediction and
+path replanning policies using deep reinforcement learn-
+ing. Additionally, a V oronoi-based human trajectory gen-
+eration method is proposed to enable fully simulation-
+based training without requiring human data.
+3) We conducted extensive experiments, including simula-
+tion studies on reward design, human in the loop simu-
+lations, and a real-world user study with ten participants.
+The results demonstrate that our method reduces operator
+workload and enhances safety without compromising task
+efficiency compared with existing assistive shared control
+approaches.
+II. PROBLEMFORMULATION ANDALGORITHMOVERVIEW
+A. Problem Formulation
+The configuration of the system is shown in Fig. 1, where
+a human operator shares control with an autonomous mobile
+robot. The robot dynamics are defined as:
+
+
+˙x
+˙y
+˙θ
+
+ =
+
+
+cosθ0
+sinθ0
+0 1
+
+
+v
+ω
+
+(1)
+wherep= (x, y)denotes the Cartesian coordinates of the
+center of mass of the robot in the global reference frame and
+θdenotes the angular difference between the global and local
+reference frames. The control inputu= [v, ω]consists of
+the forward velocityvand angular velocityω, defined in the
+robot’s local frame.
+Similar to autonomous navigation, the task goal includes
+a final goalg f , such as a supply station in a search-and-
+rescue task. Beyond this, the task involves a set of sub-goals
+{g1
+s , . . . , gn
+s }, which emerge during execution (e.g., victims
+detected during the mission). The human operator identifies
+these sub-goals through real-time environmental observation,
+such as the onboard camera view, and provides control inputs
+uh = [v h, ωh]via an interface (e.g., joystick) to guide the
+robot toward them.
+We assume that the robot has a prior map of the environ-
+ment, represented as an occupancy grid, and can localize with
+respect to this map. Additionally, to support the operator’s
+situational awareness, both the global map and the robot’s
+current position are made available to the operator.
+Problem definition: Given the system dynamics, a global
+mapM, a final goalg f , and a set of sub-goals{g 1
+s , . . . , gn
+s },
+the human operator is required to guide the robot through
+all sub-goals before reaching the final goal. The operator
+has access to the global map, as well as the positions of
+the robot and the final goal, but the sub-goal locations are
+unknown in advance. Instead, the operator identifies sub-goals
+from environmental observations and provides control inputs
+uh = [vh, ωh]to direct the robot toward them. The objective is
+to compute the robot’s control inputusuch that task efficiency
+and safety are maintained while minimizing the operator’s
+workload.
+B. Algorithm Overview
+The proposed shared control framework is illustrated in Fig.
+2.
+At the beginning of execution, the robot plans an initial path
+based on prior task knowledge and the global map, navigating
+autonomously toward the common goal. The current pose and
+planned path of the robot, global map, and onboard camera
+observations are presented visually to the operator.
+When the current plan aligns with the operator’s intent, the
+robot proceeds autonomously, thereby reducing the operational
+effort of the operator and allowing the operator to concentrate
+on higher-level situational awareness. However, when the
+operator intends to redirect the robot toward a subgoal, control
+commandsu r are issued through an interface. The shared
+controller integrates this command with contextual information
+to update system inputsu. At the same time, the planned path
+of the robot is adjusted accordingly. Once the revised path
+approaches the subgoal, as judged by the operator, the operator
+can return control authority to the robot.
+To realize this interaction, we introduce a path replan-
+ning framework with intention domain prediction, enabling
+real-time and intention-aware path adaptation. Within this
+framework, a reinforcement learning (RL) agent is trained
+to determine the triggering policy for path replanning and,
+if triggered, to infer the corresponding intention domain.
+Furthermore, a shared control module implements a switch-
+ing strategy: When the operator provides input, a modified
+shared dynamic window approach (DW A) controller generates
+safe control commands that align with human intent under
+kinematic and obstacle constraints; otherwise, a path-tracking
+controller computes inputs to keep the robot on its planned
+trajectory.
+III. PATHREPLANNINGALGORITHM WITHINTENTION
+DOMAINPREDICTION
+A. Intention Domain
+We propose the intention domain as a novel representation
+for predicting high-level human motion intentions in the shared
+control of mobile robots. Human intention is represented as a
+sequence of equally spaced points
+τ h = [ph
+1 , p h
+2 , p h
+3 , . . . , ph
+N]∈R 2N (2)
+whereNis the number of points and the spacing∆dis
+determined by the grid map resolution. As we assume that
+
+===== PAGE 4 =====
+Locally Shared Controller
+Intention-aware Path Replanning
+𝒟𝐼
+෤𝑔𝑠
+𝑔𝑓
+𝜏𝑟
+𝑀
+𝑔𝑠
+Intention Domain Prediction
+𝜏𝑟 𝛾ℎ
+ℎ
+𝑟
+𝑔𝑓
+𝐮
+𝐯 𝐩
+𝑀
+𝒟𝐼 𝑔𝑠
+Voronoi-Based Human Trajectory Generation Algorithm
+Training with H-PPO
+Human Operator
+RL Policy
+Intention Domain 
+Parameters (MLP)
+Replan or Not
+(MLP)
+State Encoding 
+(MLP)
+State
+Get Transformed
+Embedding
+Historical 
+Path Buffer
+CNN
+Egocentric 
+Map
+Task Goal
+Robot Desired 
+Path
+Previous 
+Action
+Task Reward Terminal 
+Reward
+Regularization 
+Reward
+𝑢ℎ 𝑢
+𝜏𝑟
+𝑝
+𝑎
+ℎ, 𝑟
+𝒟𝐼
+𝜏𝑟
+𝑠
+𝑅𝛾ℎ
+Visual Feedback
+Robot & Environment
+𝒟𝐼
+Fig. 2. The proposed shared control framework. Purple denotes environment and task priors, sky blue indicates robot intentions, green represents human
+motion intentions, and yellow shows inferred intentions in the form of an intention domain. Dark blue components correspond to modules used for policy
+training.
+the robot tracks these points at maximum admissible velocity,
+higher-order motion information (e.g., velocity, acceleration)
+is excluded from this representation.
+To predict future points, we adopt the paradigm of planning-
+based methods for human motion prediction [29]. These
+approaches model humans as rational agents, explicitly rea-
+soning about long-term goals and computing policies to reach
+them. Similar to the rational human, the mobile robot in
+shared control also needs to generate an optimal path (e.g.,
+minimizing distance or maximizing smoothness) to lead the
+operator toward the intended goal. However, planning-based
+prediction assumes predefined goals and generates optimal
+paths by reasoning over these goals. While effective for long-
+term planning, this assumption does not hold in shared control
+settings where sub-goals emerge dynamically.
+To address this limitation, we introduce the concept of the
+intention domain. It is defined as a non-empty, connected,
+and closed set inR 2 that contains the operator’s future
+points. Intention prediction is thus decomposed into two steps:
+constraining the planning space to the predicted domain and
+generating points within it using planning-based reasoning.
+As shown in Fig. 2 , we assume that the intention domain
+DI is a closed (truncated) cone inR 2:
+DI(p,u, h, r) ={x=p+su+tv| |t| ≤ r
+h s, s∈[0, h]}
+(3)
+wherep∈R 2 is the apex,u∈R 2 is a unit vector along the
+cone axis andv∈R 2 is a unit vector perpendicular tou. The
+geometric parametershandrrepresent the height and top
+radius of the cone, respectively. The half-opening angle is de-
+fined asϕ= arctan( r
+h)∈[0, π
+2 ). As the human is modeled as
+a rational agent who rarely makes abrupt directional changes,
+the predicted points are taken to extend forward from the
+robot’s current position, following a direction closely aligned
+with the operator’s current heading. Therefore, the intention
+domain is anchored at the robot’s current position, while its
+axis directionuis derived from a sliding-window average of
+recent motion:
+p=p h
+0
+u=
+Pm
+i=1(ph
+1−i−ph
+−i)
+|| Pm
+i=1(ph
+1−i−ph
+−i)||
+(4)
+where{p −m, . . . , p −1, p 0}represents the robot’s motion
+history during human intervention, stored in the historical path
+bufferγ h. The buffer updates only when the user intervenes;
+otherwise, it is cleared. Each time the robot travels more
+than∆d, its current position is added to the buffer. The
+intention domain’s geometric parameters, heighthand radius
+r, are estimated from contextual information such as obstacle
+distribution and goal location. In this formulation, increasingh
+extends the temporal horizon of the prediction, while reducing
+the half-radiusrconstrains the predicted trajectory to remain
+more closely aligned with the operator’s current heading.
+In the following sections, we integrate this prediction
+process with path replanning, formulating the problem as a
+Markov Decision Process and solving it via deep reinforce-
+ment learning.
+B. Intention-aware Path Replanning
+When the human operator intervenes to direct the robot to-
+ward an sub-goal, the robot needs to generate a new trajectory
+that preserves safety while remaining consistent with human
+intention. Since the task is characterized by both transient
+sub-goals{g 1
+s , ..., g n
+s }and a final goalg f , we distinguish
+
+===== PAGE 5 =====
+between short-term and long-term intentions. Accordingly, the
+proposed intention-aware path replanning algorithm consists of
+two stages: in the first stage, an intention domain is inferred
+from contextual cues, and a path segmentτ rs constrained to
+this domain is generated to capture short-term intent. In the
+second stage, a complementary segmentτ rf is planned to
+connect the first path to the final goalg f and thereby fulfill
+the long-term task objective. The pseudo-code of the intention-
+aware path replanning algorithm is given in Alg. 1.
+Algorithm 1Intention-aware Path Replanning Algorithm.
+Given:
+•Control cycles:T,δ
+•Contextual information:M,g f
+•User-selected parameters:W,H r,H h
+Initialize:
+p←getRobotCurrentPosition()
+τ r ←pathPlanning(p, g f)
+γh ← ∅▷reset the histor buffer to empty
+a←0▷discrete action with 0: do nothing, 1: replan
+everyδsecondsdo
+p←getRobotCurrentPosition()
+uh ←getHumanCmd()
+γh ←updateBuffer(p, u h)
+everyTsecondsdo
+ifhumanInvolved(γ h)then
+˜M←getLocalMap(p, M)
+˜gf ,˜γh,˜τr ←getTransformed(p, g f , γh, τ r)
+a, h, r←predictIntentionDomain( ˜M ,˜gf ,˜γh,˜τr, a)
+end if
+ifa= 1then
+DI ←getIntentionDomain(γ h, h, r)
+˜gs ←getPredictedSubgoal(D I , M, gf)
+τ rs ←pathPlanning(p,˜gs)▷constrained to the
+intention domain
+τ rf ←pathPlanning(˜gs, gf)
+τ r ←τ rs +τ rf
+end if
+end
+end
+The inputs of the algorithm consist of three parts:
+1)Control cycles: the low-level control cycleδdetermines
+the update rate of the robot’s position and user com-
+mands, while the high-level decision cycleTdetermines
+the frequency of path replanning.
+2)Contextual information: the occupancy grid mapMand
+the final goalg f .
+3)User-selected parameters: the egocentric map widthW,
+the observation length of robot intentionH r, and the
+buffer length of historical path pointsH h
+During initialization, a path from the robot’s current position
+to the final goalg f is planned with resolution∆das the initial
+robot desired path, and the historical path buffer is empty. In
+each control cycleδ, the buffer is updated according to the
+rules described in the previous subsection.
+In each decision cycleT, the system first checks the buffer
+length to determine whether the user has influenced the robot’s
+motion over a sufficiently long distance. If so, the path update
+process is triggered. Considering that when the robot desired
+path already passes near a sub-goal, the user’s intervention
+may only indicate the desire for precise tracking rather than
+altering the entire future path. Thus, the update proceeds
+as follows: the first step is to decide whether replanning is
+necessary and, if so, to predict the geometric parameters of the
+intention domain. This decision is made by the reinforcement
+learning agent. The global occupancy mapMis cropped into
+a egocentric map ˜Mcentered on the robot’s current position
+with widthW. The final goal, the robot desired path, and the
+historical path buffer are all transformed into the robot’s local
+coordinate frame. These contextual features, together with the
+last discrete action of the RL agent, serve as input to the policy
+network of the agent. The formulation of the RL problem
+and the process of policy training will be detailed in the next
+section.
+If replanning is required, the intention domain is generated
+based on (3) and (4) . Then, among the collision-free points
+on the base of the conical intention domain, the one closest
+to the final goalg f is selected as the predicted sub-goal˜g s.
+The first path segmentτ rs is planned from the robot’s current
+position to this sub-goal, followed by the second segmentτ rf
+from the sub-goal to the final goal. At last, the two segments
+are concatenated to form the replanned trajectory.
+C. Reinforcement Learning Setup
+To predict the intention domain containing the human
+desired path, we consider the problem of intention-aware
+path replanning as a single agent sequential decision-making
+problem. The human is seen as a part of the environment.
+We formalize the problem as a Markov Decision Process [30]
+consisting of a 4-tuple(S,A,R, f), whose elements are the
+state spaceS, action spaceA, reward functionR:S ×A →R,
+and transition dynamicsf:S × A → S. An episode
+(s0, a0, r0, . . . , sn, an, rn)is a finite sequence ofs∈ S,
+a∈ A,r∈ Relements, beginning with a start states 0
+and ending when the environment terminates. We define a
+parameterized policyπ θ :S → Awith parametersθ. The
+objective is to maximizeE[ PN
+t=1 r(st, πθ(st))], the expected
+cumulative reward obtained in an episode underπ θ.
+The state space in our reinforcement learning formulation
+consists of five structured components: (i) a local cost map
+˜M, cropped with widthWaround the robot’s current position;
+(ii) the final goal˜g f , represented in the robot’s local frame;
+(iii) the robot’s desired path segment˜τ r of lengthH r; (iv) a
+historical path buffer˜γ h containingH h past points; and (v)
+the most recent action typea. The trajectory segment˜τ r is
+extracted from the robot planned pathτ r by locating the point
+that is closest to the robot’s current position and samplingH r
+subsequent points from it. Human intervention is explicitly
+captured in the historical path buffer˜γ h and implicitly re-
+flected in ˜M,˜gf , and˜τ r due to their transformation into the
+
+===== PAGE 6 =====
+robot’s coordinate frame. The action space is a parameterized
+action space. Following notation in [31], a complete action is
+represented as a tuple(a, x a), wherea∈ A d is the discrete
+action andx a ∈ X a is the parameter to execute with actiona.
+The whole action spaceAis then the union of each discrete
+action with all possible parameters for that action:
+A= S
+a∈Aa {(a, xa)|x a ∈ X a}. (5)
+In our problem, the discrete action decides whether to trigger
+path replanning. The parameter of not triggering is none set;
+while the parameter of triggering is the heighthand top radius
+rof the intention domain. The details of the training process
+and reward structure are elaborated in the next section.
+One algorithm for solving this problem is the hybrid proxi-
+mal policy optimization (H-PPO) [32]. It takes a hybrid actor-
+critic architecture and uses PPO as the policy optimization
+method. PPO is a state-of-the-art policy optimization method
+that learns a stochastic policyπ θ by minimizing a clipped
+surrogate objective [33] as
+LCLIP (θ) = ˆEt[min(rt(θ) ˆAt,clip(r t(θ),1−ϵ,1 +ϵ) ˆAt)]
+rt(θ) = πθ(at|st)
+πθold (at|st)
+(6)
+wherer t(θ)denotes the probability ratio andϵis a hyper-
+parameter. The hybrid actor-critic architecture used in our
+problem consists of two parallel actor networks and a critic
+network. The parallel actors perform action-selection and
+parameter-selection separately. The critic network works as
+an estimator of the state-value functionV(s)to avoid the
+overparameterization problem in parameterized action space.
+D. Training with Human Trajectory Generation
+As shown in Alg. 1, the intention-aware path replanning
+module is triggered only when the human intervenes to
+adjust the robot’s motion. However, training such a policy
+directly with human participation is impractical, as the limited
+sampling efficiency of reinforcement learning would lead to
+prohibitively long training times. To overcome this challenge,
+we propose a V oronoi-based trajectory generation algorithm
+that synthesizes human-like trajectories online. This approach
+eliminates the need for human involvement during training and
+substantially improves training efficiency.
+As discussed earlier, even when the start and end posi-
+tions are specified, the existence of sub-goals yields multiple
+possible trajectories. Therefore, we classify this trajectory
+uncertainty into global uncertainty and local uncertainty.
+Global uncertainty arises from the trajectory’s topological
+relation to obstacles. For example, a human navigating around
+an obstacle may choose either the left or the right side. This
+form of uncertainty is naturally captured by homotopically dis-
+tinct trajectories [34], which we model using V oronoi graphs.
+Local uncertainty stems from unknown sub-goal positions and
+the variability of human control. To capture it, we extend the
+concept of flight corridors [35]. Specifically, we build a corri-
+dor sequence composed of circles aligned with V oronoi edges,
+then sample via-points within each circle. Finally, a trajectory
+planner generate human-like trajectories by jointly considering
+(a)
+(b)
+(c)
+(d)
+Fig. 3. V oronoi-based human trajectory generation algorithm: (a) Extracte
+the Discretized V oronoi Diagram (DVD) from the occupancy grid map. The
+start and goal are denoted by the green and red points. (b) Convert DVD
+into a V oronoi Graph. The sampled points are indicated by yellow nodes. (c)
+Generate initial trajectory along the V oronoi Graph edges, construct circular
+corridors and sample via-points within each corridor. (d) Trajectory planning
+under both corridor and via-point constraints
+obstacles, via-points, and the robot’s kinematic constraints.
+The pseudo-code of the human trajectory generating algorithm
+is given in Alg. 2.
+As shown in Fig. 3 (a), the algorithm begins by converting
+the global occupancy grid into a Discretized V oronoi Diagram
+(DVD) [36], defined as the set of points equidistant from
+at least two obstacles. Following [37], the DVD is then
+converted into a V oronoi Graph consisting of nodes and edges,
+constructed with respect to the given start and goal positions.
+Edges that are too narrow for the robot to safely pass through
+are discarded. Since paths belonging to different homotopy
+classes may share common edges, we restrict sampling to
+simple paths from the V oronoi Graph. Furthermore, to model
+trajectory segments where the operator may temporarily move
+away from the global goal during sub-goal exploration, we
+sample a loop path by connecting a simple path sampled from
+the goal to the start with another path from the start to the
+goal, as illustrated in Fig. 3(b). Paths are sampled using a
+probabilistic depth-first search, selecting the next unvisited
+node uniformly and applying backtracking when necessary,
+thereby favoring shorter trajectories. For each sampled path,
+an initial trajectory is generated along the corresponding
+V oronoi edges. Circular corridors are then constructed around
+successive path points, where the radius equals the minimum
+distance from obstacles minus the robot radius. The center
+of the next circle is defined as the first path point outside
+the current circle. Within each corridor, a two-dimensional
+Gaussian distribution, parameterized by the circle center and
+radius, is used to sample via-points, as shown in Fig. 3(c).
+Finally, the Timed Elastic Band (TEB) trajectory planning
+algorithm [38] is used to generate the human-like trajectory.
+At the start of each training episode, a human trajectory
+
+===== PAGE 7 =====
+Algorithm 2V oronoi-based Human Trajectory Generation.
+Given:
+•Global map:M
+•Start and end points:p start,p end
+•Control cycle:δ
+Initialize:
+Mv ←getDiscretizedV oronoiDiagram(M)
+G←buildV oronoiDiagram(M v, pstart, pend)
+Vs ←getStartNode(G)
+Ve ←getEndNode(G)
+S← ∅▷the set of nodes on a simple path
+S.pushBack(Ve)
+Vnext ←sampleNeighbors(G, V e)
+whileV next ̸=V s do
+S.pushBack(Vnext)
+ifhasNoValidNeighbor(G, V next)then
+Vnext ←backTracking(G, S)
+end if
+Vnext ←sampleNeighbors(G, V next)
+end while
+S.pushBack(Vs)
+Vnext ←sampleNeighbors(G, V s)
+whileV next ̸=V e do
+S.pushBack(Vnext)
+ifhasNoValidNeighbor(G, V next)then
+Vnext ←backTracking(G, S)
+end if
+Vnext ←sampleNeighbors(G, V next)
+end while
+S.pushBack(Ve)
+Γ←getInitialPath(G, S)
+B ←getCorridor(Γ)
+P ←sampleViaPoints(B)
+τ h ←trajectoryPlanning(p start, pend,B,P, δ)
+is generated and the robot moves along this trajectory. Once
+the length of the historical path buffer reachesH h, the path
+replanning module (Alg. 1) is periodically executed at interval
+T. At each step, the agent determines whether to trigger
+replanning and, if so, how to construct the intention domain.
+If no feasible path is found within the intention domain, the
+robot halts and remains in the same state until a feasible action
+is obtained. The maximum episode length is limited based on
+the size of the map.
+The reward function consists of three components:
+R=w 1rtask +w 2rterminal +r reg. (7)
+In (7),r task encourages the replanned trajectory to align with
+the human intended path. This reward is inversely proportional
+to the Euclidean distance error between the nextH r points
+of the human and robot desired paths. The exponential term
+normalizes the error to the range[0,1], while a geometric
+weighting assigns higher importance to points closer to the
+robot’s current positionp:
+rtask = 1−λ
+1−λHr
+PH r
+j=1 λj−1ej
+ej = exp(−η||pr(kr +j)−p h(kh +j)|| 2)
+ki =argmin 1≤k≤|τ i|||pi(k)−p||, i={r, h}.
+(8)
+The termr terminal is a sparse reward: it penalizes the agent
+when an invalid intention domain is produced and provides a
+positive reward when the robot reaches the final goal:
+rterminal =
+
+
+
++1,if final goal reached
+−1,if intention domain invalid
+0,otherwise.
+(9)
+The weightsw 1 andw 2 balance the contributions of the task
+reward and the terminal reward. Finally,rreg is a regularization
+reward that constrains the geometric shape of the intention
+domain:
+rreg =
+(
+β ln(1−ϕnorm)
+1−ϕnorm
+,ifr reg ≥ −w 2
+−w2,otherwise. (10)
+When the cone base overlaps with obstacles, enlarging the base
+radius no longer affects the sub-goals; thus, wider cone angles
+are penalized. The penalty increases with the normalized half-
+opening angleϕ norm and is scaled by parameterβ, but its
+magnitude is bounded by−w 2 to maintain training stability.
+IV. LOCALLYSHAREDCONTROLLER
+In contrast to the training process, in real interactions the
+agent does not need to trigger path replanning when the robot’s
+intended path is already consistent with the human’s intention.
+To accommodate such interventions while maintaining safety,
+we implement a locally shared controller, drawing inspiration
+from shared DW A [39].
+The Dynamic Window Approach (DW A) [40] remains one
+of the most widely used methods for local obstacle avoidance
+in mobile robot navigation. By sampling candidate velocity
+commands within the dynamic velocity window and minimiz-
+ing a multi-objective cost function, DW A enables safe, smooth,
+and goal-directed motion in unstructured environments. To
+adapt DW A for shared control, prior works [39] modify the
+cost function to incorporate user input. Following this idea, we
+design a switched local controller. When the operator provides
+no input, the controller defaults to a standard DW A planner.
+When the operator issues a command, the controller first
+evaluates its feasibility by computing clearance, defined as the
+distance from the terminal point of the commanded trajectory
+to the closest obstacle. If the clearance exceeds a predefined
+threshold, the optimal action is chosen by minimizing a
+modified cost function:
+C= 1−Clearance+Clearance·Cost cmd
+Cost cmd = 0.5·Heading+ 0.5·V elocity (11)
+where the Heading term measures how well the curvature fits
+the human target curvature, and the Velocity term assesses how
+close the linear speedvis to the user’s desired linear speed
+vh. All cost terms are normalized to[0,1].
+
+===== PAGE 8 =====
+TABLE I
+EVALUATION WITHGENERATEDHUMANTRAJECTORIES. RESULTS ARE
+AVERAGED OVER THREE RUNS WITH DIFFERENT RANDOM SEEDS.
+Modele M ED (m)f2ϕ( ◦)
+baseline 1.32±0.06 1.00 -
+β= 0.00.96±0.11 0.29±0.04 92.41±7.76
+β= 0.10.97±0.12 0.27±0.03 69.18±6.22
+β= 0.50.88±0.110.20±0.03 56.22±6.64
+β= 2.00.93±0.12 0.17±0.03 33.46±5.98
+4
+ 2
+ 0 2 4
+x (m)
+4
+2
+0
+2
+4
+y (m)
+Voronoi Path
+0
+25
+50
+75
+100
+125
+150
+175
+200
+Replan Frequency
+Fig. 4. Heat map visualization of the distribution of replanning trigger
+locations, evaluated over 256 human-desired trajectories. The discretized
+V oronoi diagram is overlaid in green lines.
+V. SIMULATIONS
+To simulate a cluttered environment, we randomly generate
+a10m×10m grid map with non-overlapping circular obstacles.
+The coordinate origin is set at the map center, with the start
+and goal positions at(−4.0,−4.0)and(4.0,4.0), respectively.
+Human desired trajectories are produced using Alg. 2 with
+a sampling interval ofδ= 0.1s and employed for model
+training. The low-level control period matches the trajectory
+sampling interval, while the high-level decision period is set
+toT= 0.5s. The egocentric map has a width ofW= 5m;
+the observation horizon of robot intention and the length of
+the historical buffer areH r = 100andH h = 20, respectively.
+Both the policy and value functions are approximated by three-
+layer fully connected neural networks with 512, 256, and 128
+neurons. The reward function employsη= 1.0andλ= 0.98,
+with corresponding weightsw 1 = 2for the task reward and
+w2 = 10for the terminal reward. The model is trained for a
+total of2×10 7 time steps.
+A. Evaluation with Generated Human Trajectories
+In this experiment, we compare our methods with a com-
+monly used path replanning method, continually triggered
+baseline, to validate we can reduce the times of triggering
+replanning and also reduce the prediction error between robot
+desired path and humen intention by intention domain pre-
+diction and trigger policy learning. The continually triggered
+baseline performs replanning at every high-level decision
+interval, producing a new trajectory from the robot’s current
+position to the final goal. This method is widely adopted in
+mobile robot navigation systems to cope with unpredictable
+or dynamic environments. Additionally, we evaluate the effect
+of the parameterβ∈[0,+∞)in the regularization reward
+term (10) on policy. To better understand the learned path
+replanning strategy, we also examine the spatial distribution
+of replanning trigger positions across the map.
+Since no human operator is involved, the robot au-
+tonomously follows the generated human-desired trajectories.
+To comprehensively capture global trajectory uncertainty, all
+simple paths connecting the start and goal nodes are extracted
+from the V oronoi graph. Following on Alg. 2, looped trajec-
+tories are then generated with the same forward and reverse
+paths. This procedure produces 256 human desired trajectories
+in total.
+For each trajectory, the Mean Euclidean Distance (MED)
+between the robot’s desired and human desired paths is
+computed to evaluate prediction errore M ED. As the robot
+performs periodic path replanning, MED is calculated over
+the nextH r points at each decision step and averaged across
+the entire run. Furthermore, we record the average replanning
+frequencyf, defined as the ratio of triggered replanning events
+to total decision steps, and the average opening angle2ϕof
+the predicted intention domains. Final results are reported as
+the mean values over all trajectories.
+Table I summarizes the quantitative results. Compared with
+the baseline, our method greatly reduces the replanning fre-
+quency while achieving lower trajectory prediction errors,
+indicating that the predicted intention domain effectively cap-
+tures the operator’s motion intention over time. The lower
+replanning frequency also suggests that our approach can rec-
+ognize local uncertainties in the human’s intended trajectory
+and maintain stable robot behavior despite operator noise or
+minor interventions, thereby reducing feedback frequency and
+improving communication efficiency.
+Asβincreases, both the replanning frequency and the
+opening angle of the intention domain decrease, demonstrating
+that the triangular regularization reward effectively shapes the
+replanning strategy. Therefore, if the operator’s current head-
+ing is considered more important than global goal information
+during prediction, to increaseβyields a smaller opening
+angle, making the replanned trajectory more aligned with the
+human’s current direction. According to the Table I,β= 0.5
+produced the lowest average prediction error and was therefore
+used in subsequent evaluation.
+Fig. 4 illustrates the distribution of replanning trigger loca-
+tions for the model with the lowest prediction error, evaluated
+over 256 human-desired trajectories. Replanning is rarely
+triggered when the robot is near V oronoi nodes but becomes
+more frequent along edges. This occurs because, at nodes, the
+agent faces high global and local uncertainty regarding the hu-
+man’s intended direction, whereas along edges, reduced global
+uncertainty and surrounding obstacles make the operator’s
+future movement more predictable. Additionally, in regions
+close to obstacles, the probability of triggering replanning
+is also relatively low. This is because the waypoints used
+to generate training trajectories are sampled from Gaussian
+
+===== PAGE 9 =====
+TABLE II
+EVALUATION RESULTS WITHHUMAN INTHELOOP UNDER THREE
+DIFFERENT SUBGOAL DISTRIBUTIONS.
+Case ConditionT total (s)ρ D clear (m)
+(a) HL31.046797.65% 0.5421
+SC 33.870024.22% 0.6090
+(b) HL34.940098.39% 0.5400
+SC 38.833339.59% 0.5445
+(c) HL64.346798.91% 0.5490
+SC 67.380051.10% 0.5802
+(a)
+ (b)
+ (c)
+Start Subgoal End Guiding Path
+Fig. 5. Visualization of three subgoal distribution scenarios.
+rather than uniform distributions, reducing the likelihood of
+trajectories that closely follow obstacle boundaries.
+B. Evaluation with Human in The Loop
+To rigorously analyze the behavior of the agent in a
+controlled and repeatable setting, human in the loop simula-
+tions were performed. A simulation world was constructed in
+Gazebo based on the occupancy grid map shown in Fig. 5, us-
+ing the same start and goal positions as in the prior experiment.
+The robot was TurtleBot3. Localization was achieved through
+the Nav2 framework [41]. The human operator controlled the
+robot via a joystick. As shown in Fig. 6, the monitoring
+interface displayed both the front camera view (left) and the
+occupancy grid map (right). The camera view enabled the
+operator to identify sub-goal positions, while the map provided
+visualization of the robot’s current planned trajectory.
+To represent diverse human intentions, three sub-goal dis-
+tributions were defined (Fig. 5). And to inform the operator
+the distributions of sub-goals, a guiding path connecting all
+sub-goals sequentially from start to goal was overlaid on
+the occupancy grid map. This design explicitly conveyed the
+intended route to the operator, ensuring consistent motion
+intent during evaluation.
+To further verify the effectiveness of our approach in
+reducing operator effort without compromising task efficiency,
+we adopted the shared DW A algorithm as a baseline, which
+requires direct human control. Under this method, the robot
+assists the operator in obstacle avoidance but does not perform
+autonomous motion planning. For our method, the policy with
+the lowest prediction error, as reported in Table I, was selected
+for this experiment. Algorithm performance was evaluated
+using the following objective metrics:
+1)Completion timeT total: total time required to reach the
+final goal.
+2)Interaction percentρ: proportion of total task duration
+during which the human provided control input.
+Sub
+-
+goal
+Final goal
+Robot
+Desired Path
+Guiding 
+Path
+Robot
+Intention 
+Domain
+Fig. 6. Monitor interface in simulation. Left: the robot’s front camera view.
+Right: the occupancy grid map with the robot’s desired trajectory, final goal
+and guiding path.
+4
+ 2
+ 0 2 4
+x (m)
+4
+2
+0
+2
+4
+4
+ 2
+ 0 2 4
+x (m)
+4
+2
+0
+2
+4
+y (m)
+Start Point End Point Initial Trajectory Replan Paths (1-9)
+Guiding Trajectory Actual Trajectory Autonomous Segments Interaction Segments
+Fig. 7. Left: Replanned paths and corresponding intention domains from
+one representative experiment (nine in total). Right: Actual versus guiding
+trajectory, with human-intervened segments shown in green.
+3)Trajectory clearanceD clear: average distance from each
+trajectory point to the nearest obstacle.
+As shown in Table II, under all three sub-goal distributions,
+the interaction percent decreased significantly. Although the
+interaction rate increased slightly with the number of sub-
+goals, our method still reduced nearly half of the human
+effort in the most complex case (c). Additionally, the trajectory
+safety improved consistently under all conditions. The result
+demonstrates that the proposed shared control method effec-
+tively reduce the operator’s workload and enhances safety. A
+slight increase in task completion time was observed in all
+three cases. This can be attributed to two factors: first, the
+experimenter conducting data collection was already proficient
+in manually controlling the robot within this map; second,
+operators required additional time to perceive and evaluate the
+robot’s replanned trajectories. Therefore, as task conditions
+become more demanding, such as in cluttered environments
+or tasks with higher control complexity, the advantages of
+the proposed method are expected to become even more
+pronounced.
+To better understand the path replanning strategy, we visu-
+alized the full cooperation process between the human and
+robot from a representative experiment under one subgoal
+distribution case (Fig. 5 (c)).
+As shown in Fig. 7, the gray dashed line represents the
+actual motion trajectory, while the black solid line denotes
+the robot’s initially planned path. Fig. 7(a) illustrates the
+nine replanning events during the experiment along with their
+
+===== PAGE 10 =====
+corresponding intention domains. Among them, the second,
+sixth, and eighth replanned paths did not change the homotopy
+relationship of the future trajectory with respect to obstacles.
+This is because these triggers occurred in relatively open
+areas, where the local uncertainty of the human’s intended
+trajectory was greater, leading the agent to focus more on the
+operator’s motion tendency during replanning. Moreover, from
+the third, fourth, and fifth replanning results, it can be observed
+that when multiple homotopically distinct trajectories were
+available, the agent tended to select the one with the shortest
+overall length. This behavior is related to our trajectory gen-
+eration strategy: since no high-quality human trajectory data
+were available, shorter paths had a higher probability of being
+generated by Alg. 2. Subfigure (b) compares the actual motion
+trajectory with the guiding path, marking the segments where
+human interventions occurred. It can be observed that in open
+regions, the operator intervened more frequently, whereas in
+narrow spaces, control authority could be safely delegated to
+the robot.
+To study whether our approach has a practical impact on
+usability and efficiency for real users, we conducted a user
+study using a real mobile robot with human subjects.
+VI. USERSTUDY ONREALROBOT
+We conducted a within-subject study on a “search and res-
+cue” task. Ten participants (1 female, 9 males), aged between
+21 and 25 years (mean age 23.4), took part in the study.
+Consistent with the simulation experiments, performance was
+compared against the shared DW A baseline.
+Fig. 8 illustrates the experimental setup. The experiments
+were conducted an indoor area of approximately5m×5m. To
+simulate a search-and-rescue scenario, six candidate subgoal
+locations were arranged around foam-box obstacles. At the
+start of each trial, three of these locations were randomly
+selected, and blue-striped cylindrical markers were placed near
+the obstacle edges to indicate subgoals. Participants operated a
+TurtleBot 4 Lite robot via an Xbox controller, guiding it from
+the start position to sequentially locate and identify the three
+subgoals before reaching the final goal. The user interface was
+identical to that used in the simulation study: the left panel
+displayed the front camera view for subgoal detection, and
+the right panel showed the occupancy grid map, robot desired
+trajectory, and task progress. The control algorithm ran on
+ROS 2 on a workstation equipped with an Intel i7-10710U
+CPU (1.10 GHz) and 7.7 GiB RAM, communicating with the
+robot via Wi-Fi. The Nav2 framework [41] was employed to
+handle perception, localization, planning, and control, while
+organizing higher-level shared control behaviors within the
+robot system. During model training, the regularization reward
+parameterβ= 0.5was used, with all other settings identical
+to the simulation experiment.
+Prior to the experiment, participants viewed an instructional
+video that introduced the task procedure and explained the
+two control methods. They were then guided to the test place
+to familiarize themselves with the obstacle layout and the
+potential subgoal locations. After that, they completed a simple
+search task containing only one subgoal to practice teleoperat-
+ing the robot. During the formal experiment, every participant
+1
+2
+3
+4
+5
+6
+Sub
+-
+goal
+Xbox 
+Controller
+Monitor
+TurtleBot 4
+Fig. 8. Physical experimental setup. Left: Experimental environment with
+the robot performing a search-and-rescue task. Right: The operator remotely
+controlled the TurtleBot 4 using an Xbox controller while monitoring the
+environment.
+Fig. 9. Results of the user study. Each figure shows the mean and standard
+error of the different evaluated measures for the two control methods, where *
+indicatesp <0.05, ** indicatesp <0.01, and *** indicatesp <0.001. (a)
+The completion time. (b) The interaction percent. (c) The trajectory clearance.
+(d) The subjective measures.
+conducted one preliminary and three recorded trials under each
+control condition. The order of testing the two methods was
+randomized across participants to counterbalance novelty and
+learning effects. After completing the experiment, participants
+provided subjective ratings of the following usefulness and
+ease-of-use statements using a seven-point Likert scale.
+1) “This algorithm helped me complete the task quickly.”
+2) “This algorithm made it easy to complete the task.”
+3) “Learning to use this algorithm is easy for me.”
+4) “I felt in control while using this control method.”
+5) “I would find this control method easy to use.”
+6) “If were to teleoperate a mobile robot, this control method
+would be useful for me.”
+We also evaluated the performance of two methods using
+objective measures mentioned in Section V-B.
+For every participant, the mean values of performance
+metrics were calculated across all three recorded trials under
+both control conditions. To statistically assess the impact of
+the proposed shared control framework, paired t-tests with a
+significance level ofα= 0.05were performed on task comple-
+tion time, interaction proportion, and trajectory clearance. The
+subjective evaluation results were analyzed using the Wilcoxon
+signed-rank test.
+As shown in Fig. 9(a), the completion times was 114.16
+±24.87 s for HL condition and 118.59±20.87 s for
+
+===== PAGE 11 =====
+SC condition. Although participants using SC took slightly
+longer, the difference was not statistically significant (t(9) =
+−0.842, p= 0.421), indicating that proposed shared control
+method did not compromise task efficiency.
+As shown in Fig. 9(b), the interaction percent for the SC
+condition,55.48±9.25%, was significantly lower than that
+for HL,98.1±1.71%(t(9) = 14.664, p <0.001). This result
+demonstrates that extending shared control to the planning
+level effectively reduces the operator’s workload. Also, this
+suggests proposed shared control method provides meaningful
+assistance for robot motion control through intention-aware
+path replanning.
+As shown in Fig. 9(c), the trajectory clearance for the
+SC condition, 0.43±0.03 m, was significantly (t(9) =
+−3.110, p= 0.013) greater than that for HL, 0.39±0.02
+m, suggesting that proposed shared control method improves
+the system safety in cluttered environments.
+Regarding subjective measures are summarized in Fig. 9(d).
+Significant differences were observed between HL and SC
+for all statements except those related to control and ease
+of use. Notably, participants rated HL higher than SC in
+terms of perceived control. These findings indicate that users
+felt the shared control method helped them complete tasks
+more efficiently, made operation easier, and provided useful
+assistance. However, they felt less in control when using SC.
+This may be because the proposed method requires fully
+transferring control authority to the robot. In addition, during
+this user study, participants had only a single trial to become
+familiar with the shared control method, and the limited
+interaction opportunities constrained their understanding of the
+agent’s replanning strategy.
+VII. CONCLUSION
+In this paper, we proposed a novel shared control framework
+for mobile robots. To reduce the operator’s control burden, we
+extend shared control to the planning level, enabling the robot
+to infer the operator’s motion intention in real time and adjust
+its desired trajectory accordingly. To achieve intention-aware
+and safe trajectory adjustment, we proposed a path replanning
+algorithm based on intention domain prediction. We formulate
+intention domain prediction and path replanning jointly as a
+Markov Decision Process and solve it using reinforcement
+learning. Both simulation and real world experiments were
+conducted. In simulation, we analyzed the characteristics of
+the learned replanning strategy and verified its effectiveness
+in reducing operator workload and improving system safety.
+In real-world experiments, we performed a user study, and sta-
+tistical analysis showed that our method significantly reduced
+operator workload and improved safety without compromising
+task efficiency.
+According to subjective feedback, some participants re-
+ported a reduced sense of control when using the proposed
+method. This may be because limited interaction during the ex-
+periments prevented users from fully understanding the agent’s
+replanning strategy. In future work, we plan to investigate how
+to better evaluate and enhance users’ understanding of robot
+collaboration strategies in shared control tasks, and explore
+possible improvements to increase user engagement and trust.
+REFERENCES
+[1] J. Jiang, P. Di Franco, and A. Astolfi, “Shared Control for the Kinematic
+and Dynamic Models of a Mobile Robot,”IEEE Transactions on Control
+Systems Technology, vol. 24, no. 6, pp. 2112–2124, 2016.
+[2] M. Gao, J. Oberlander, T. Schamm, and J. M. Zollner, “Contextual task-
+aware shared autonomy for assistive mobile robot teleoperation,” in2014
+IEEE/RSJ International Conference on Intelligent Robots and Systems
+(IROS 2014). IEEE, 2014, pp. 3311–3318.
+[3] D. P. Losey and M. K. O’Malley, “Trajectory Deformations From
+Physical Human-Robot Interaction,”IEEE Transactions on Robotics,
+vol. 34, no. 1, pp. 126–138, 2018.
+[4] Z. Lei, B. Y . Tan, N. P. Garg, L. Li, and A. Sidarta, “An Intention
+Prediction Based Shared Control System for Point-to-Point Navigation
+of a Robotic Wheelchair,”IEEE Robotics and Automation Letters, vol. 7,
+no. 4, pp. 8893–8900, 2022.
+[5] E. Ng, Z. Liu, and M. Kennedy, “It Takes Two: Learning to Plan
+for Human-Robot Cooperative Carrying,” in2023 IEEE International
+Conference on Robotics and Automation (ICRA). IEEE, 2023, pp.
+7526–7532.
+[6] Ng, Eley and Liu, Ziang and Kennedy, Monroe, “Diffusion co-policy
+for synergistic human-robot collaborative tasks,”IEEE Robotics and
+Automation Letters, vol. 9, no. 1, pp. 215–222, 2024.
+[7] S. Udupa, V . R. Kamat, and C. C. Menassa, “Shared autonomy in assis-
+tive mobile robots: A review,”Disability and Rehabilitation: Assistive
+Technology, vol. 18, no. 6, pp. 827–848, 2023.
+[8] C. Masone, M. Mohammadi, P. Robuffo Giordano, and A. Franchi,
+“Shared planning and control for mobile robots with integral haptic
+feedback,”The International Journal of Robotics Research, vol. 37,
+no. 11, pp. 1395–1420, 2018.
+[9] C. M. El Bou, M. Focchi, M. R. Chang, M. Camurri, and K. D. V on El-
+lenrieder, “Smooth Human-Robot Shared Control for Autonomous
+Orchard Monitoring With UGVs,”IEEE Transactions on Automation
+Science and Engineering, vol. 22, pp. 13 603–13 620, 2025.
+[10] J. Li, C. Yang, L. Ding, B. You, and W. Li, “Trilateral Shared Control
+of a Dual-User Haptic Tele-Training System for a Hexapod Robot With
+Adaptive Authority Adjustment,”IEEE Transactions on Automation
+Science and Engineering, vol. 22, pp. 4366–4381, 2025.
+[11] M. Coffey and A. Pierson, “Collaborative Teleoperation with Haptic
+Feedback for Collision-Free Navigation of Ground Robots,” in2022
+IEEE/RSJ International Conference on Intelligent Robots and Systems
+(IROS). IEEE, 2022, pp. 8141–8148.
+[12] M. Coffey, D. Zhang, R. Tron, and A. Pierson, “Reactive and Safe
+Co-Navigation with Haptic Guidance,” in2023 IEEE/RSJ International
+Conference on Intelligent Robots and Systems (IROS). IEEE, 2023, pp.
+213–220.
+[13] Y . Li, R. Cui, W. Yan, C. Feng, and S. Zhang, “Mitigating Over-
+Assistance in Teleoperated Mobile Robots via Human-Centered Shared
+Autonomy: Leveraging Suboptimal Rationality Insights,”IEEE Robotics
+and Automation Letters, vol. 10, no. 1, pp. 460–467, 2025.
+[14] M. Ma and L. Cheng, “A Human-Robot Collaboration Controller Uti-
+lizing Confidence for Disagreement Adjustment,”IEEE Transactions on
+Robotics, vol. 40, pp. 2081–2097, 2024.
+[15] D. Sirintuna, A. Giammarino, and A. Ajoudani, “An Object
+Deformation-Agnostic Framework for Human-Robot Collaborative
+Transportation,”IEEE Transactions on Automation Science and Engi-
+neering, vol. 21, no. 2, pp. 1986–1999, 2024.
+[16] G. Hoffman, T. Bhattacharjee, and S. Nikolaidis, “Inferring Human
+Intent and Predicting Human Action in Human-Robot Collaboration,”
+Annual Review of Control, Robotics, and Autonomous Systems, vol. 7,
+no. 1, pp. 73–95, 2024.
+[17] J.-A. Yow, N. P. Garg, and W. T. Ang, “Shared Autonomy of a
+Robotic Manipulator for Grasping Under Human Intent Uncertainty
+Using POMDPs,”IEEE Transactions on Robotics, vol. 40, pp. 332–350,
+2024.
+[18] L. Han, J. Zhang, and H. Wang, “Shared Control in pHRI: Integrating
+Local Trajectory Replanning and Cooperative Game Theory,”IEEE
+Transactions on Robotics, vol. 41, pp. 1263–1277, 2025.
+[19] S. Luo, M. Cheng, R. Ding, F. Wang, and B. Xu, “Human-Robot
+Shared Control Based on Locally Weighted Intent Prediction for a
+Teleoperated Hydraulic Manipulator System,”IEEE/ASME Transactions
+on Mechatronics, vol. 27, no. 6, pp. 4462–4474, 2022.
+[20] L. Meng, L. Yang, and E. Zheng, “Hierarchical Human Motion Intention
+Prediction for Increasing Efficacy of Human-Robot Collaboration,”IEEE
+Robotics and Automation Letters, vol. 9, no. 9, pp. 7637–7644, 2024.
+
+===== PAGE 12 =====
+[21] X. Gao, L. Yan, G. Wang, and C. Gerada, “Hybrid Recurrent Neural
+Network Architecture-Based Intention Recognition for Human-Robot
+Collaboration,”IEEE Transactions on Cybernetics, vol. 53, no. 3, pp.
+1578–1586, 2023.
+[22] P. Franceschi, D. Cassinelli, N. Pedrocchi, M. Beschi, and P. Rocco, “De-
+sign of an Assistive Controller for Physical Human-Robot Interaction
+Based on Cooperative Game Theory and Human Intention Estimation,”
+IEEE Transactions on Automation Science and Engineering, vol. 22, pp.
+5741–5756, 2025.
+[23] J. E. Dom ´ınguez-Vidal and A. Sanfeliu, “Improving Human-Robot
+Interaction Effectiveness in Human-Robot Collaborative Object Trans-
+portation Using Force Prediction,” in2023 IEEE/RSJ International
+Conference on Intelligent Robots and Systems (IROS). IEEE, 2023,
+pp. 7839–7845.
+[24] K.-L. A. Yau, Y . Saleem, Y .-W. Chong, X. Fan, and J. M. Eyu, “The
+Augmented Intelligence Perspective on Human-in-the-Loop Reinforce-
+ment Learning: Review, Concept Designs, and Future Directions,”IEEE
+Transactions on Human-Machine Systems, vol. 54, no. 6, pp. 762–777,
+2024.
+[25] G. Warnell, N. Waytowich, V . Lawhern, and P. Stone, “Deep TAMER:
+Interactive Agent Shaping in High-Dimensional State Spaces,”Proceed-
+ings of the AAAI Conference on Artificial Intelligence, vol. 32, no. 1,
+2018.
+[26] S. Reddy, A. Dragan, and S. Levine, “Shared Autonomy via Deep
+Reinforcement Learning,” inRobotics: Science and Systems 2018.
+Robotics: Science and Systems Foundation, 2018.
+[27] A. Shafti, J. Tjomsland, W. Dudley, and A. A. Faisal, “Real-
+World Human-Robot Collaborative Reinforcement Learning,” in2020
+IEEE/RSJ International Conference on Intelligent Robots and Systems
+(IROS). IEEE, 2020, pp. 11 161–11 166.
+[28] S. W. Abeyruwan, L. Graesser, D. B. D’Ambrosio, A. Singh, A. Shankar,
+A. Bewley, D. Jain, K. M. Choromanski, and P. R. Sanketi, “i-sim2real:
+Reinforcement learning of robotic policies in tight human-robot inter-
+action loops,” inConference on Robot Learning. PMLR, 2023, pp.
+212–224.
+[29] A. Rudenko, L. Palmieri, M. Herman, K. M. Kitani, and D. M. Gavrila,
+“Human Motion Trajectory Prediction: A Survey,”The International
+Journal of Robotics Research, vol. 39, no. 8, pp. 895–935, 2020.
+[30] M. L. Puterman,Markov Decision Processes: Discrete Stochastic Dy-
+namic Programming, ser. Wiley Series in Probability and Statistics.
+John Wiley & Sons, Inc, 2009, no. v.414.
+[31] W. Masson, P. Ranchod, and G. Konidaris, “Reinforcement Learning
+with Parameterized Actions,”Proceedings of the AAAI Conference on
+Artificial Intelligence, vol. 30, no. 1, 2016.
+[32] Z. Fan, R. Su, W. Zhang, and Y . Yu, “Hybrid actor-critic reinforcement
+learning in parameterized action space,” inProceedings of the 28th
+International Joint Conference on Artificial Intelligence, ser. IJCAI’19.
+AAAI Press, 2019, pp. 2279–2285.
+[33] J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov,
+“Proximal policy optimization algorithms,”CoRR, vol. abs/1707.06347,
+2017.
+[34] E. Demeester, A. H ¨untemann, D. Vanhooydonck, G. Vanacker, and
+H. Van Brussel, “User-adapted plan recognition and user-adapted shared
+control: A Bayesian approach to semi-autonomous wheelchair driving,”
+Autonomous Robots, vol. 24, no. 2, pp. 193–211, 2008.
+[35] Y . Ren, F. Zhu, W. Liu, Z. Wang, and Y . Lin, “Bubble Planner: Planning
+High-speed Smooth Quadrotor Trajectories using Receding Corridors,”
+in2022 IEEE/RSJ International Conference on Intelligent Robots and
+Systems (IROS). IEEE, 2022, pp. 6332–6339.
+[36] B. Lau, C. Sprunk, and W. Burgard, “Efficient grid-based spatial
+representations for robot navigation in dynamic environments,”Robotics
+and Autonomous Systems, vol. 61, no. 10, pp. 1116–1130, 2013.
+[37] M. Kuderer, C. Sprunk, H. Kretzschmar, and W. Burgard, “Online
+generation of homotopically distinct navigation paths,” in2014 IEEE
+International Conference on Robotics and Automation (ICRA). IEEE,
+2014, pp. 6462–6467.
+[38] R ¨osmann, Christoph and Hoffmann, Frank and Bertram, Torsten, “Plan-
+ning of multiple robot trajectories in distinctive topologies,” in2015
+European Conference on Mobile Robots (ECMR), 2015, pp. 1–6.
+[39] P. Inigo-Blasco, F. Diaz-del Rio, S. Vicente Diaz, and D. Cagigas Muniz,
+“The shared control dynamic window approach for non-holonomic semi-
+autonomous robots,” inISR/Robotik 2014; 41st International Symposium
+on Robotics, 2014, pp. 1–6.
+[40] D. Fox, W. Burgard, and S. Thrun, “The dynamic window approach to
+collision avoidance,”IEEE Robotics & Automation Magazine, vol. 4,
+no. 1, pp. 23–33, 1997.
+[41] S. Macenski, F. Martin, R. White, and J. Gin ´es Clavero, “The marathon
+2: A navigation system,” in2020 IEEE/RSJ International Conference
+on Intelligent Robots and Systems (IROS), 2020.

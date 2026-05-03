@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "created_at": "2026-04-13T07:13:01.400173+00:00",
+  "total_maps": 20000,
+  "target_total_maps": 20000,
+  "shard_size": 1000,
+  "num_shards": 20,
+  "map_size": 10.0,
+  "resolution": 0.05,
+  "grid_size": 200,
+  "shards": [
+    {
+      "file": "shard_00000.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00001.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00002.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00003.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00004.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00005.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00006.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00007.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00008.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00009.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00010.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00011.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00012.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00013.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00014.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00015.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00016.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00017.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00018.npz",
+      "count": 1000
+    },
+    {
+      "file": "shard_00019.npz",
+      "count": 1000
+    }
+  ],
+  "elapsed_sec": 7037.384206148003,
+  "seed": 921864119
+}

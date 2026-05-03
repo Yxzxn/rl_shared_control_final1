@@ -1,0 +1,13 @@
+{
+  "line": "C",
+  "intent": "A+B 组合诊断",
+  "fields": [
+    "prob_replan_mean",
+    "logit_gap_mean",
+    "adv_mean_a0",
+    "adv_mean_a1",
+    "ratio_d_mean",
+    "old_logp_d_mean",
+    "new_logp_d_mean"
+  ]
+}

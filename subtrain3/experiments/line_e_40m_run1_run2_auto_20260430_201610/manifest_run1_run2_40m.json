@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-04-30T20:16:11.557383",
+  "source_runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy",
+  "experiment_root": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610",
+  "gpu_probe": {
+    "cuda_available": true,
+    "device_count": 1
+  },
+  "lines": {
+    "A": {
+      "runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_A/runtime_copy",
+      "config": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_A/runtime_copy/config.yaml",
+      "map_bank": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_A/runtime_copy/data/map_bank_20k",
+      "train_log": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_A/runtime_copy/logs/train_log_line_a_40m.csv"
+    },
+    "B": {
+      "runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_B/runtime_copy",
+      "config": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_B/runtime_copy/config.yaml",
+      "map_bank": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_B/runtime_copy/data/map_bank_20k",
+      "train_log": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_B/runtime_copy/logs/train_log_line_b_40m.csv"
+    }
+  },
+  "validation": {
+    "A": {
+      "rc": 0,
+      "rows": 3,
+      "has_ab_banner": true,
+      "has_cuda_line": true,
+      "smoke_log": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_A/validation/smoke_line_a.log"
+    },
+    "B": {
+      "rc": 0,
+      "rows": 3,
+      "has_ab_banner": true,
+      "has_cuda_line": true,
+      "smoke_log": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_40m_run1_run2_auto_20260430_201610/line_B/validation/smoke_line_b.log"
+    }
+  }
+}

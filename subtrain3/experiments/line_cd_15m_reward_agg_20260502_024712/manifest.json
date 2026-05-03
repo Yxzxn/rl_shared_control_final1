@@ -1,0 +1,34 @@
+{
+  "experiment_root": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712",
+  "source_root": "/home/fin/rl_shared_control_final1/subtrain3",
+  "map_bank": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_e_16to20_lenfilter_cap233_full20m_official_20260430_042827/runtime_copy/data/map_bank_20k",
+  "total_steps": 15000000,
+  "save_interval": 500000,
+  "lines": {
+    "C": {
+      "runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712/line_c/runtime_copy",
+      "reward_mode": "reconstruct",
+      "status": "smoke_passed",
+      "smoke": {
+        "rc": 0,
+        "has_cuda_banner": true,
+        "smoke_rows": 0,
+        "smoke_log": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712/line_c/validation/smoke_line_c.log",
+        "smoke_csv": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712/line_c/runtime_copy/logs/train_log_line_c_smoke.csv"
+      }
+    },
+    "D": {
+      "runtime": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712/line_d/runtime_copy",
+      "reward_mode": "mean",
+      "status": "smoke_passed",
+      "smoke": {
+        "rc": 0,
+        "has_cuda_banner": true,
+        "smoke_rows": 0,
+        "smoke_log": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712/line_d/validation/smoke_line_d.log",
+        "smoke_csv": "/home/fin/rl_shared_control_final1/subtrain3/experiments/line_cd_15m_reward_agg_20260502_024712/line_d/runtime_copy/logs/train_log_line_d_smoke.csv"
+      }
+    }
+  },
+  "status": "done"
+}
